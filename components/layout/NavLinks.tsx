@@ -1,0 +1,108 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { menuItems } from '@/data/site';
+
+function isActive(pathname: string, href: string) {
+  return href === '/' ? pathname === '/' : pathname.startsWith(href);
+}
+
+export function NavLinks() {
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [open]);
+
+  return (
+    <>
+      {/* Desktop */}
+      <nav aria-label="Principal" className="hidden md:block">
+        <ul className="flex items-center gap-9">
+          {menuItems.map((item) => {
+            const active = isActive(pathname, item.href);
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`group relative py-2 text-[19px] font-light transition-colors ${
+                    active ? 'text-brand' : 'text-white hover:text-brand'
+                  }`}
+                >
+                  {item.label}
+                  <span
+                    className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-brand transition-transform duration-300 ${
+                      active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                    }`}
+                  />
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+
+      {/* Mobile toggle */}
+      <button
+        type="button"
+        className="relative z-50 order-last flex size-11 items-center justify-center md:hidden"
+        aria-label={open ? 'Cerrar menú' : 'Abrir menú'}
+        aria-expanded={open}
+        aria-controls="mobile-menu"
+        onClick={() => setOpen((v) => !v)}
+      >
+        <span className="relative block h-4 w-6">
+          <span
+            className={`absolute left-0 top-0 h-px w-6 bg-white transition-transform duration-300 ${open ? 'translate-y-2 rotate-45' : ''}`}
+          />
+          <span
+            className={`absolute left-0 top-2 h-px w-6 bg-white transition-opacity duration-300 ${open ? 'opacity-0' : ''}`}
+          />
+          <span
+            className={`absolute left-0 top-4 h-px w-6 bg-white transition-transform duration-300 ${open ? '-translate-y-2 -rotate-45' : ''}`}
+          />
+        </span>
+      </button>
+
+      {/* Mobile panel */}
+      <div
+        id="mobile-menu"
+        className={`fixed inset-0 z-40 bg-ink/95 backdrop-blur-sm transition-opacity duration-300 md:hidden ${
+          open ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+      >
+        <nav aria-label="Principal móvil" className="flex h-full items-center justify-center">
+          <ul className="flex flex-col items-center gap-8">
+            {menuItems.map((item, i) => {
+              const active = isActive(pathname, item.href);
+              return (
+                <li
+                  key={item.href}
+                  className={`transition duration-500 ${open ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
+                  style={{ transitionDelay: open ? `${80 + i * 60}ms` : '0ms' }}
+                >
+                  <Link
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    tabIndex={open ? 0 : -1}
+                    onClick={() => setOpen(false)}
+                    className={`font-display text-3xl ${active ? 'text-brand' : 'text-white'}`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      </div>
+    </>
+  );
+}

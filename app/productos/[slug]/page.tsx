@@ -1,0 +1,131 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import { AddToCart } from '@/components/cart/AddToCart';
+import { ProductGallery } from '@/components/catalog/ProductGallery';
+import { ProductCard } from '@/components/sections/ProductCard';
+import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { Container } from '@/components/ui/Container';
+import { CheckIcon, WhatsappIcon } from '@/components/ui/icons';
+import { buttonVariants } from '@/components/ui/Button';
+import { whatsappLink } from '@/data/site';
+import { getProduct, getProducts, getRelatedProducts } from '@/lib/catalog';
+import { formatGs } from '@/lib/format';
+
+export async function generateStaticParams() {
+  const products = await getProducts();
+  return products.map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<'/productos/[slug]'>): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await getProduct(slug);
+  if (!product) return {};
+  return {
+    title: product.name,
+    description: product.summary,
+    alternates: { canonical: `/productos/${product.slug}` },
+    openGraph: { images: [product.images[0]] },
+  };
+}
+
+export default async function ProductPage({ params }: PageProps<'/productos/[slug]'>) {
+  const { slug } = await params;
+  const product = await getProduct(slug);
+  if (!product) notFound();
+  const related = await getRelatedProducts(product);
+
+  return (
+    <>
+      <Container className="pt-2">
+        <Breadcrumbs
+          className="mb-8"
+          items={[
+            { label: 'Productos', href: '/productos' },
+            { label: product.category, href: `/productos?cat=${encodeURIComponent(product.category)}` },
+            { label: product.name },
+          ]}
+        />
+
+        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+          <div className="animate-fade-up">
+            <ProductGallery images={product.images} alt={product.name} />
+          </div>
+
+          <div className="animate-fade-up [animation-delay:120ms]">
+            <p className="font-display text-sm font-medium uppercase tracking-[0.2em] text-brand">{product.brand}</p>
+            <h1 className="mt-3 text-3xl font-medium leading-tight sm:text-[40px]">{product.name}</h1>
+            <p className="mt-5 text-lg leading-relaxed text-white/80">{product.summary}</p>
+
+            <p className="mt-8 font-display text-3xl font-medium">
+              {product.price ? formatGs(product.price) : <span className="text-white/80">Consultar precio</span>}
+            </p>
+
+            <div className="mt-8 flex flex-col gap-4">
+              <AddToCart
+                item={{ slug: product.slug, name: product.name, price: product.price, image: product.images[0] }}
+              />
+              <a
+                href={whatsappLink(`¡Hola Mundo Car! Quiero consultar por: ${product.name}`)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${buttonVariants.ghost} self-start`}
+              >
+                <WhatsappIcon className="size-5" /> Consultar este producto
+              </a>
+            </div>
+
+            {product.features && (
+              <ul className="mt-10 space-y-3 border-t border-line pt-8">
+                {product.features.map((f) => (
+                  <li key={f} className="flex gap-3 font-normal text-white/85">
+                    <CheckIcon className="mt-0.5 size-5 shrink-0 text-cta" />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+
+        <section className="mt-16 grid gap-10 border-t border-line pt-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+          <div>
+            <h2 className="text-2xl font-medium">Descripción</h2>
+            <div className="mt-5 space-y-4 text-[17px] leading-relaxed text-white/80">
+              {product.description.map((p) => (
+                <p key={p}>{p}</p>
+              ))}
+            </div>
+          </div>
+          {product.specs && (
+            <div>
+              <h2 className="text-2xl font-medium">Especificaciones</h2>
+              <dl className="mt-5 divide-y divide-line rounded-xl border border-line">
+                {product.specs.map((s) => (
+                  <div key={s.label} className="flex justify-between gap-4 px-5 py-3.5 font-normal">
+                    <dt className="text-muted">{s.label}</dt>
+                    <dd className="text-right">{s.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+        </section>
+      </Container>
+
+      {related.length > 0 && (
+        <section className="mt-20">
+          <Container>
+            <h2 className="text-3xl">También te puede interesar</h2>
+            <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 lg:grid-cols-4 lg:gap-x-6">
+              {related.map((p) => (
+                <li key={p.slug}>
+                  <ProductCard product={p} />
+                </li>
+              ))}
+            </ul>
+          </Container>
+        </section>
+      )}
+    </>
+  );
+}

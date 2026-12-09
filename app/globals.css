@@ -1,26 +1,146 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-montserrat), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-exo), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@theme {
+  /* Brand — one blue + green reserved for buy/WhatsApp actions.
+     brand-strong is the button fill: white text on it passes WCAG AA (≈5.4:1);
+     white on #008ace/#1289ca does not (≈3.8:1). Green buttons use black text
+     for the same reason (white on #57aa1c ≈2.9:1). */
+  --color-brand: #008ace;
+  --color-brand-strong: #0a6fa8;
+  --color-brand-stronger: #075a8a;
+  --color-cta: #57aa1c;
+  --color-cta-light: #75c65d;
+  --color-tile: #f2f2f2;
+
+  /* Surfaces (dark UI) */
+  --color-ink: #000000;
+  --color-surface-0: #0a0a0a;
+  --color-surface: #141414;
+  --color-surface-2: #1c1c1c;
+  --color-line: #2a2a2a;
+  --color-muted: #a3a3a3;
+
+  --animate-fade-up: fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-spin-slow: spin 60s linear infinite;
+  --animate-ken-burns: ken-burns 18s ease-in-out infinite alternate;
+  --animate-sweep: sweep 5.5s ease-in-out infinite;
+  --animate-led: led 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  --animate-shine: shine 6s linear infinite;
+
+  @keyframes shine {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes ken-burns {
+    from {
+      transform: scale(1.02) translateX(0);
+    }
+    to {
+      transform: scale(1.1) translateX(-2%);
+    }
+  }
+
+  /* Diagonal glare crossing the car */
+  @keyframes sweep {
+    0%,
+    55% {
+      transform: translateX(-120%) skewX(-20deg);
+    }
+    100% {
+      transform: translateX(220%) skewX(-20deg);
+    }
+  }
+
+  /* LED bar: grows from the centre, glows, fades */
+  @keyframes led {
+    0% {
+      transform: scaleX(0);
+      opacity: 0;
+    }
+    35% {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+    70% {
+      transform: scaleX(1);
+      opacity: 0.85;
+    }
+    100% {
+      transform: scaleX(1);
+      opacity: 0;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background: var(--color-ink);
+  }
+
+  body {
+    background: var(--color-ink);
+    color: #fff;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+  }
+}
+
+/* Scroll reveal (see components/ui/Reveal.tsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }

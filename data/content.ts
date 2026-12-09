@@ -1,0 +1,110 @@
+// Static page content for the preview. Photos under /images/trabajos are the
+// shop's own (Facebook). Files named audi-q5-* / g700-* are
+// low-res crops from screenshots — replace when originals are available.
+
+export type Service = {
+  slug: string;
+  title: string;
+  /** Short label for chips / quick nav */
+  shortTitle: string;
+  description: string;
+  image: string;
+};
+
+export type Promo = {
+  badge: string;
+  title: string;
+  subtitle: string;
+  price: number;
+  oldPrice?: number;
+  validUntil?: string;
+  image: string;
+  moreHref: string;
+  buyMessage: string;
+};
+
+export type Work = {
+  image: string;
+  title: string;
+  tag: string;
+  /** Grid shape on desktop */
+  shape?: 'tall' | 'wide';
+};
+
+const LOREM_SERVICE =
+  'Nos especializamos en brindar soluciones completas para tu vehículo, combinando calidad, tecnología y atención personalizada. Ofrecemos servicios de estética automotriz, pulido y detallado, instalación de accesorios, cámaras, multimedia, iluminación y mucho más.';
+
+export const hero = {
+  eyebrow: 'Encarnación · Paraguay',
+  titleLead: 'Multimedia, LED y estética para tu auto, con',
+  titleBrand: 'Mundo Car',
+  subtitle: 'Productos de las mejores marcas e instalación profesional en nuestro taller.',
+  cta: { label: 'Ver productos', href: '/productos' },
+  whatsappMessage: '¡Hola Mundo Car! Quiero consultar por un servicio para mi auto.',
+  image: '/images/trabajos/barraled.jpg',
+  highlights: ['Instalación en nuestro taller', 'Productos originales', 'Atención por WhatsApp'],
+};
+
+export const services: Service[] = [
+  {
+    slug: 'multimedia',
+    shortTitle: 'Multimedia',
+    title: 'Instalación de multimedia',
+    description: LOREM_SERVICE,
+    image: '/images/trabajos/multimidea.jpg',
+  },
+  {
+    slug: 'faros-led',
+    shortTitle: 'Faros LED',
+    title: 'Instalación de faros LED de alta potencia',
+    description: LOREM_SERVICE,
+    image: '/images/trabajos/g700-faros.jpg',
+  },
+  {
+    slug: 'barra-led',
+    shortTitle: 'Barra LED',
+    title: 'Instalación de Barra LED',
+    description: LOREM_SERVICE,
+    image: '/images/trabajos/barraled.jpg',
+  },
+  {
+    slug: 'restauracion-faros',
+    shortTitle: 'Restauración de faros',
+    title: 'Restauración de faros',
+    description:
+      'Faros amarillentos u opacos vuelven a quedar transparentes: lijado, pulido y sellado con protección UV. Mejor iluminación y un auto que se ve más nuevo.',
+    image: '/images/trabajos/faros.jpg',
+  },
+  {
+    slug: 'estriberas',
+    shortTitle: 'Estriberas',
+    title: 'Instalación de estriberas',
+    description: LOREM_SERVICE,
+    image: '/images/trabajos/estribera.jpg',
+  },
+];
+
+/** The three shown on the home page (as in the design). */
+export const topServices = services.slice(0, 3);
+
+export const works: Work[] = [
+  // Order fills a 4×2 bento: tall | wide + 2 small | tall
+  { image: '/images/trabajos/estribera.jpg', title: 'Estriberas', tag: 'Accesorios', shape: 'tall' },
+  { image: '/images/trabajos/barraled.jpg', title: 'Chevrolet Silverado', tag: 'Barra LED', shape: 'wide' },
+  { image: '/images/trabajos/multimidea.jpg', title: 'Audi Q5 · Pantalla 12"', tag: 'Multimedia CarPlay', shape: 'tall' },
+  { image: '/images/trabajos/faros.jpg', title: 'Antes y después', tag: 'Restauración de faros' },
+  { image: '/images/trabajos/audi-q5-taller.jpg', title: 'Audi Q5', tag: 'Ingreso al taller' },
+];
+
+export const promo: Promo = {
+  badge: '-20%',
+  title: 'Kit lavadero Vonixx',
+  subtitle: 'Kit de lavado de autos con protección: todo lo que necesitás para un acabado profesional en casa.',
+  // TODO: confirm price — design said "G$ 750.000.000"
+  price: 750000,
+  oldPrice: 937500,
+  validUntil: 'Válido hasta agotar stock',
+  image: '/images/productos/carrinho.jpg',
+  moreHref: '/productos?cat=Est%C3%A9tica',
+  buyMessage: '¡Hola! Quiero comprar el Kit lavadero Vonixx con 20% de descuento.',
+};
