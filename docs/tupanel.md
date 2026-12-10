@@ -94,7 +94,7 @@ Header `X-TuPanel-Key: <API_KEY>`. Uma chamada traz o cliente e **todas as pági
             "title": "…",
             "subtitle": "…",
             "link": { "url": "/productos", "text": "Ver Productos" },
-            "images": ["http://<host>/sites/default/files/styles/api_json/public/…/barraled.jpg?itok=…"]
+            "images": [{ "url": "http://<host>/sites/default/files/styles/api_json/public/…/barraled.jpg?itok=…", "alt": "…" }]
           }
         }
       ]
@@ -110,7 +110,7 @@ No site, isso vira `lib/cms.ts`:
 
 | Seção | Paragraph | Campos usados | Continua estático |
 |---|---|---|---|
-| Hero da Home | `hero` | `title` (se terminar com o nome do site, o nome ganha destaque), `subtitle`, `link`, `images` (várias imagens se alternam com fade a cada 5,5s) | eyebrow, mensagem do WhatsApp, destaques, alt das imagens |
+| Hero da Home | `hero` | `title` (se terminar com o nome do site, o nome ganha destaque), `subtitle`, `link`, `images` (várias imagens se alternam com fade a cada 5,5s) | eyebrow, mensagem do WhatsApp, destaques |
 
 ### Imagens do TuPanel
 
@@ -122,7 +122,7 @@ No site, isso vira `lib/cms.ts`:
 ### Problemas encontrados na API (corrigir no TuPanel)
 
 - [ ] A página **Contacto** vem com `slug: null` e chave `""` em `pages`: falta o alias/slug no node.
-- [ ] As imagens não trazem **alt**. Sugestão: `images: [{ "url": "…", "alt": "…" }]`.
+- [x] As imagens vêm como `{ "url", "alt" }`. Preencha o alt como uma frase descritiva em espanhol (o que aparece + onde), não só o nome do produto ou do carro.
 - [ ] Faltam campos de SEO no node (`seo_title`, `meta_description`); hoje eles ficam em `data/pages.ts`.
 - [ ] O `facebook` vem com `&locale=es_LA`. Dá para limpar no site, mas o ideal é salvar a URL limpa.
 
