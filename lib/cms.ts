@@ -6,14 +6,15 @@ import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
 import { getSiteData } from '@adrianopulz/next-cms-core/server';
 import type { HeroProps } from '@/components/sections/Hero';
-import { hero as staticHero } from '@/data/content';
+import { featuredServices as staticFeaturedServices, hero as staticHero } from '@/data/content';
+import type { ServiceCard, ServicesSection } from '@/data/content';
 import { site } from '@/data/site';
 
 // ---------------------------------------------------------------------------
 // Raw API types (GET /api/site)
 // ---------------------------------------------------------------------------
 
-export type CmsLink = { url: string; text: string };
+export type CmsLink = { url: string; text?: string };
 /** Today a plain URL; `{ url, alt }` is accepted for when TuPanel sends the alt. */
 export type CmsImage = string | { url: string; alt?: string };
 
@@ -21,6 +22,16 @@ export type CmsComponent =
   | {
       type: 'hero';
       data: { title?: string; subtitle?: string; link?: CmsLink; images?: CmsImage[] };
+    }
+  | {
+      type: 'cards';
+      data: {
+        title?: string;
+        text?: string | null;
+        /** Which section the cards are: 'featured_services', … */
+        variation?: string;
+        cards?: { title?: string; text?: string | null; link?: CmsLink; image?: CmsImage }[];
+      };
     }
   | { type: string; data: Record<string, unknown> };
 
@@ -62,8 +73,14 @@ export async function getCmsSite(): Promise<CmsSite | null> {
   }
 }
 
-function findComponent<T extends CmsComponent['type']>(page: CmsPage | undefined, type: T) {
-  return page?.components.find((c) => c.type === type) as Extract<CmsComponent, { type: T }> | undefined;
+/**
+ * First paragraph of a type in a page. A page can hold several paragraphs of
+ * the same type (e.g. many `cards`); `variation` tells them apart.
+ */
+function findComponent<T extends CmsComponent['type']>(page: CmsPage | undefined, type: T, variation?: string) {
+  return page?.components.find(
+    (c) => c.type === type && (variation === undefined || (c.data as { variation?: string }).variation === variation),
+  ) as Extract<CmsComponent, { type: T }> | undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -83,6 +100,10 @@ function splitBrand(title: string): Pick<HeroProps, 'titleLead' | 'titleBrand'> 
   return { titleLead: trimmed, titleBrand: '' };
 }
 
+function imageUrl(img: CmsImage) {
+  return typeof img === 'string' ? img : img.url;
+}
+
 /** Normalizes a CMS image. Without an alt from TuPanel, a generic one is used. */
 function toImage(img: CmsImage) {
   const { url, alt } = typeof img === 'string' ? { url: img, alt: undefined } : img;
@@ -100,5 +121,26 @@ export async function getHomeHero(): Promise<HeroProps> {
     subtitle: data.subtitle || staticHero.subtitle,
     cta: data.link?.url ? { href: data.link.url, label: data.link.text || staticHero.cta.label } : staticHero.cta,
     images: data.images?.length ? data.images.map(toImage) : staticHero.images,
+  };
+}
+
+/**
+ * Home "Servicios más buscados": `cards` paragraph, variation
+ * `featured_services`. Cards without title, link or image are skipped; with no
+ * valid card left, the static section is used.
+ */
+export async function getHomeFeaturedServices(): Promise<ServicesSection> {
+  const cms = await getCmsSite();
+  const data = findComponent(cms?.pages.home, 'cards', 'featured_services')?.data;
+  const cards: ServiceCard[] = (data?.cards ?? []).flatMap((card) =>
+    card.title && card.link?.url && card.image
+      ? [{ title: card.title, href: card.link.url, image: imageUrl(card.image) }]
+      : [],
+  );
+  if (!cards.length) return staticFeaturedServices;
+  return {
+    title: data?.title || staticFeaturedServices.title,
+    text: data?.text || undefined,
+    cards,
   };
 }

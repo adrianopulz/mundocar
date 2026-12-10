@@ -106,11 +106,13 @@ Header `X-TuPanel-Key: <API_KEY>`. Uma chamada traz o cliente e **todas as pági
 No site, isso vira `lib/cms.ts`:
 - `getCmsSite()`: a chamada cacheada, com tag `site-data`;
 - os tipos `CmsSite` / `CmsPage` / `CmsComponent`;
-- um getter por seção (`getHomeHero()`, …), que devolve o tipo local já mesclado com o estático.
+- um getter por seção (`getHomeHero()`, `getHomeFeaturedServices()`, …), que devolve o tipo local já mesclado com o estático;
+- `findComponent(page, type, variation?)`: uma página pode ter vários paragraphs do mesmo tipo (ex.: vários `cards`), e o `variation` separa um do outro.
 
 | Seção | Paragraph | Campos usados | Continua estático |
 |---|---|---|---|
 | Hero da Home | `hero` | `title` (se terminar com o nome do site, o nome ganha destaque), `subtitle`, `link`, `images` (várias imagens se alternam com fade a cada 5,5s) | eyebrow, mensagem do WhatsApp, destaques |
+| Servicios más buscados (Home) | `cards`, `variation: featured_services` | `title`, `text` (opcional, abaixo do título), `cards[].title`, `cards[].link.url`, `cards[].image`. Card sem título, link ou imagem é ignorado | botão "Más servicios" |
 
 ### Imagens do TuPanel
 
@@ -118,6 +120,7 @@ No site, isso vira `lib/cms.ts`:
 - O `next.config.ts` libera esse host a partir do `API_SITE_ENDPOINT`, sem restringir o `search` por causa do `itok`.
 - O host local do ddev (`*.ddev.site`) resolve para 127.0.0.1; para ele, o Next exige `images.dangerouslyAllowLocalIP`, que só fica ligado nesse caso.
 - Mudou o `next.config.ts` ou o `.env`? **Reinicie o `npm run dev`.**
+- Build apontando para o ddev: o `npm run seo:check` acusa "staging/local URLs" por causa das imagens `*.ddev.site`. É esperado; em produção, com o TuPanel publicado, o check passa.
 
 ### Problemas encontrados na API (corrigir no TuPanel)
 

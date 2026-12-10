@@ -86,8 +86,16 @@ export const services: Service[] = [
   },
 ];
 
-/** The three shown on the home page (as in the design). */
-export const topServices = services.slice(0, 3);
+/** Card in a services grid: links anywhere, not only to /servicios. */
+export type ServiceCard = { title: string; href: string; image: string };
+
+export type ServicesSection = { title: string; text?: string; cards: ServiceCard[] };
+
+/** Home "featured services" section; the three cards follow the design. */
+export const featuredServices: ServicesSection = {
+  title: 'Servicios más buscados',
+  cards: services.slice(0, 3).map((s) => ({ title: s.title, href: `/servicios#${s.slug}`, image: s.image })),
+};
 
 export const works: Work[] = [
   // Order fills a 4×2 bento: tall | wide + 2 small | tall
