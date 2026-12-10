@@ -1,18 +1,18 @@
-import Image from 'next/image';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { CheckIcon, WhatsappIcon } from '@/components/ui/icons';
 import { whatsappLink } from '@/data/site';
+import { HeroSlides, type HeroImage } from './HeroSlides';
 
-type HeroProps = {
+export type HeroProps = {
   eyebrow: string;
   titleLead: string;
   titleBrand: string;
   subtitle: string;
   cta: { label: string; href: string };
   whatsappMessage: string;
-  image: string;
-  imageAlt: string;
+  /** One or more photos; several rotate every ~5.5s. */
+  images: HeroImage[];
   highlights: string[];
 };
 
@@ -31,7 +31,7 @@ const HALO = halo(2);
 // filter runs before mask, so the glow needs its own, wider ring
 const HALO_GLOW = halo(16);
 
-export function Hero({ eyebrow, titleLead, titleBrand, subtitle, cta, whatsappMessage, image, imageAlt, highlights }: HeroProps) {
+export function Hero({ eyebrow, titleLead, titleBrand, subtitle, cta, whatsappMessage, images, highlights }: HeroProps) {
   return (
     <section className="relative overflow-hidden">
       <Container className="grid items-center gap-6 pb-12 pt-0 md:grid-cols-[1.05fr_1fr] md:pb-16 md:pt-6">
@@ -44,10 +44,15 @@ export function Hero({ eyebrow, titleLead, titleBrand, subtitle, cta, whatsappMe
             className="mt-4 animate-fade-up text-[34px] font-medium leading-[1.1] text-white sm:text-5xl lg:text-[54px]"
             style={delay(120)}
           >
-            {titleLead}{' '}
-            <span className="animate-shine bg-linear-to-r from-brand via-white to-brand bg-[length:200%_100%] bg-clip-text text-transparent">
-              {titleBrand}
-            </span>
+            {titleLead}
+            {titleBrand && (
+              <>
+                {' '}
+                <span className="animate-shine bg-linear-to-r from-brand via-white to-brand bg-[length:200%_100%] bg-clip-text text-transparent">
+                  {titleBrand}
+                </span>
+              </>
+            )}
           </h1>
           <p className="mt-6 max-w-md animate-fade-up text-xl leading-snug text-white/80 sm:text-2xl" style={delay(250)}>
             {subtitle}
@@ -83,15 +88,7 @@ export function Hero({ eyebrow, titleLead, titleBrand, subtitle, cta, whatsappMe
 
           {/* Photo */}
           <div className="absolute inset-[8%] animate-fade-up overflow-hidden rounded-full bg-surface ring-1 ring-white/10">
-            <Image
-              src={image}
-              alt={imageAlt}
-              fill
-              preload
-              fetchPriority="high"
-              sizes="(min-width: 768px) 520px, 90vw"
-              className="animate-ken-burns object-cover"
-            />
+            <HeroSlides images={images} />
             <div className="absolute inset-y-0 left-0 w-1/4 animate-sweep bg-linear-to-r from-transparent via-white/15 to-transparent" />
             {/* Vignette so the edge reads as a lens, not a crop */}
             <div className="absolute inset-0 rounded-full shadow-[inset_0_0_60px_20px_rgba(0,0,0,0.75)]" />

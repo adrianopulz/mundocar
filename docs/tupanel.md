@@ -30,18 +30,19 @@ Ordem prevista no Mundo Car:
 
 ## Padrão de busca (Server Components + `use cache`)
 
-A `getSiteData()` da lib usa `fetch` com `next: { revalidate, tags }`, opções que **não valem com `cacheComponents`**. No projeto, envolva a chamada numa função cacheada:
+A `getSiteData()` da lib usa `fetch` com `next: { revalidate: 3600, tags: ['site-data'] }` por padrão. Esse cache de fetch fica em `.next/cache/fetch-cache` e **sobrevive entre builds**: um build feito até 1h depois de outro sai com o conteúdo antigo do TuPanel. Por isso o projeto desliga esse cache (`revalidate: 0`) e cacheia só com `'use cache'`:
 
 ```ts
-// lib/cms.ts
-import { cacheLife, cacheTag } from 'next/cache';
-import { getSiteData } from '@adrianopulz/next-cms-core/server';
-
-export async function getCmsSite() {
+// lib/cms.ts (resumo)
+export async function getCmsSite(): Promise<CmsSite | null> {
   'use cache';
   cacheTag('site-data');   // mesma tag que o TuPanel manda invalidar
   cacheLife('hours');
-  return getSiteData();
+  try {
+    return (await getSiteData({ revalidate: 0 })) as CmsSite;  // sem cache de fetch
+  } catch {
+    return null;           // TuPanel fora do ar → getters usam o conteúdo estático
+  }
 }
 ```
 
@@ -49,7 +50,9 @@ Os produtos seguem a mesma ideia em `lib/catalog.ts`. Use `cacheTag('products')`
 
 **As seções são renderizadas no servidor.** O `SiteProvider`/`useSiteData`/`ComponentMapper` da lib são client-side. Se usados para montar a página, como no pulzlab (`ClientHome`), todas as seções viram client components. Aqui, a página (server) lê os dados e escolhe o componente da seção, com um mapa `tipo do paragraph → componente` dentro de `components/sections/`. O `SiteProvider` só se justifica se uma ilha client realmente precisar de dados globais.
 
-> Candidato para a lib: exportar um mapper server-side, com registro de seções, para os próximos sites.
+> Candidatos para a lib:
+> - exportar um mapper server-side, com registro de seções, para os próximos sites;
+> - trocar o padrão de `getSiteData` para não usar o cache de fetch (ou documentar `revalidate: 0`) em projetos com `cacheComponents`.
 
 ## Invalidação de cache (webhook)
 
@@ -70,8 +73,60 @@ O TuPanel faz um `POST` com `{ "tags": [...], "paths": [...] }`. O `robots.ts` j
 - Produtos: o `changed` / `updated` do node vira `lastModified` no `sitemap.ts`. Preço só entra no JSON-LD se estiver visível na página.
 - Domínio das imagens do TuPanel: adicionar em `images.remotePatterns` (formato objeto, ver [setup.md](setup.md)).
 
-## A confirmar com a API
+## Endpoint principal: `GET /api/site`
 
-- [ ] Formato do JSON do endpoint do site (como vêm os nodes e os paragraphs: `components`? `type`?).
+> `client.phone` vem no formato local (`(975) 622211`), e `client.whatsapp` vem completo (`595975622211`). Isso é o padrão: o site monta o `+595` do telefone.
+
+
+Header `X-TuPanel-Key: <API_KEY>`. Uma chamada traz o cliente e **todas as páginas** (geralmente 1–3), indexadas pelo slug:
+
+```json
+{
+  "client": { "name": "Mundo Car", "phone": "(975) 622211", "facebook": "https://…", "instagram": "https://…", "whatsapp": "595975622211" },
+  "pages": {
+    "home": {
+      "title": "Home",
+      "slug": "home",
+      "components": [
+        {
+          "type": "hero",
+          "data": {
+            "title": "…",
+            "subtitle": "…",
+            "link": { "url": "/productos", "text": "Ver Productos" },
+            "images": ["http://<host>/sites/default/files/styles/api_json/public/…/barraled.jpg?itok=…"]
+          }
+        }
+      ]
+    }
+  }
+}
+```
+
+No site, isso vira `lib/cms.ts`:
+- `getCmsSite()`: a chamada cacheada, com tag `site-data`;
+- os tipos `CmsSite` / `CmsPage` / `CmsComponent`;
+- um getter por seção (`getHomeHero()`, …), que devolve o tipo local já mesclado com o estático.
+
+| Seção | Paragraph | Campos usados | Continua estático |
+|---|---|---|---|
+| Hero da Home | `hero` | `title` (se terminar com o nome do site, o nome ganha destaque), `subtitle`, `link`, `images` (várias imagens se alternam com fade a cada 5,5s) | eyebrow, mensagem do WhatsApp, destaques, alt das imagens |
+
+### Imagens do TuPanel
+
+- Vêm do mesmo host da API, em `/sites/default/files/**`, com `?itok=` (token do image style do Drupal).
+- O `next.config.ts` libera esse host a partir do `API_SITE_ENDPOINT`, sem restringir o `search` por causa do `itok`.
+- O host local do ddev (`*.ddev.site`) resolve para 127.0.0.1; para ele, o Next exige `images.dangerouslyAllowLocalIP`, que só fica ligado nesse caso.
+- Mudou o `next.config.ts` ou o `.env`? **Reinicie o `npm run dev`.**
+
+### Problemas encontrados na API (corrigir no TuPanel)
+
+- [ ] A página **Contacto** vem com `slug: null` e chave `""` em `pages`: falta o alias/slug no node.
+- [ ] As imagens não trazem **alt**. Sugestão: `images: [{ "url": "…", "alt": "…" }]`.
+- [ ] Faltam campos de SEO no node (`seo_title`, `meta_description`); hoje eles ficam em `data/pages.ts`.
+- [ ] O `facebook` vem com `&locale=es_LA`. Dá para limpar no site, mas o ideal é salvar a URL limpa.
+
+## A confirmar
+
 - [ ] Endpoint de produtos: URL, paginação, campos (preço opcional, categorias, galeria, specs), slug.
-- [ ] Payload do webhook de invalidação enviado pelo TuPanel (tags usadas).
+- [ ] Quais tags o TuPanel envia no webhook (hoje o site usa `site-data`).

@@ -41,8 +41,9 @@ export const hero = {
   subtitle: 'Productos de las mejores marcas e instalación profesional en nuestro taller.',
   cta: { label: 'Ver productos', href: '/productos' },
   whatsappMessage: '¡Hola Mundo Car! Quiero consultar por un servicio para mi auto.',
-  image: '/images/trabajos/barraled.jpg',
-  imageAlt: 'Camioneta con barra LED instalada en el taller de Mundo Car',
+  images: [
+    { src: '/images/trabajos/barraled.jpg', alt: 'Camioneta con barra LED instalada en el taller de Mundo Car' },
+  ],
   highlights: ['Instalación en nuestro taller', 'Productos originales', 'Atención por WhatsApp'],
 };
 

@@ -30,6 +30,7 @@ data/                 conteúdo estático tipado: o "contrato" do que virá do T
   content.ts          conteúdo das seções (hero, serviços, promo, galeria)
   catalog-mock.ts     catálogo simulado
 lib/                  acesso a dados e helpers
+  cms.ts              TuPanel: getCmsSite (cacheado) + getters por seção (getHomeHero…)
   catalog.ts          getProducts/getProduct… ← ponto de troca para a API de produtos
   seo.ts              buildMetadata, JSON-LD builders
   format.ts           formatGs, normalize
@@ -49,7 +50,7 @@ scripts/              seo-check.mjs
 
 ## Next 16 com `cacheComponents`: o que muda
 
-- **Dados são dinâmicos por padrão.** Para cachear, use uma função `async` com `'use cache'` e `cacheLife(...)`; para invalidar sob demanda, `cacheTag(...)`. As opções `next.revalidate` e `next.tags` do `fetch` **não valem** nesse modo.
+- **Dados são dinâmicos por padrão.** Para cachear, use uma função `async` com `'use cache'` e `cacheLife(...)`; para invalidar sob demanda, `cacheTag(...)`. Evite também o cache próprio do `fetch` (`next.revalidate`): ele grava em `.next/cache/fetch-cache`, sobrevive entre builds e faz o build sair com dados velhos. Prefira um único cache, o `'use cache'`.
 - **`new Date()`, `Math.random()` e `Date.now()`** fora de `'use cache'` tornam a rota dinâmica e geram aviso. Exemplo de como resolver: `components/layout/Footer.tsx` (`CurrentYear`).
 - **`useSearchParams`** em client component precisa estar dentro de `<Suspense>`. O fallback deve ser a versão completa e rastreável (ver `app/productos/page.tsx`).
 - **`generateStaticParams` precisa retornar ao menos 1 item**, e `dynamicParams` não existe.

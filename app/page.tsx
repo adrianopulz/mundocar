@@ -6,15 +6,16 @@ import { PromoBanner } from '@/components/sections/PromoBanner';
 import { ServicesGrid } from '@/components/sections/ServicesGrid';
 import { VisitUs } from '@/components/sections/VisitUs';
 import { WorksGallery } from '@/components/sections/WorksGallery';
-import { hero, promo, topServices, works } from '@/data/content';
+import { promo, topServices, works } from '@/data/content';
 import { site } from '@/data/site';
 import { pageMetadata, pages } from '@/data/pages';
 import { getFeaturedProducts } from '@/lib/catalog';
+import { getHomeHero } from '@/lib/cms';
 
 export const metadata: Metadata = pageMetadata(pages.home);
 
 export default async function Home() {
-  const featured = await getFeaturedProducts(4);
+  const [hero, featured] = await Promise.all([getHomeHero(), getFeaturedProducts(4)]);
   return (
     <>
       <Hero {...hero} />

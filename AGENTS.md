@@ -26,7 +26,7 @@ Site institucional e catálogo da **Mundo Car Equipamientos** (accesorios, multi
 ## Estado atual
 
 - Etapa 1 concluída: frontend estático completo (Home, Servicios, Productos + detalhe, Contacto), carrinho local → WhatsApp, SEO base.
-- Etapa 2 (em andamento): integração com o TuPanel seção a seção, começando pelo Hero da Home. Catálogo ainda simulado em `data/catalog-mock.ts`.
+- Etapa 2 (em andamento): integração com o TuPanel seção a seção via `lib/cms.ts`. Já dinâmico: Hero da Home. Webhook em `app/api/invalidate-cache`. Catálogo ainda simulado em `data/catalog-mock.ts`.
 - Pendências do cliente: Instagram, horário, preços reais, textos dos serviços, fotos originais (arquivos `audi-q5-*`/`g700-*` são recortes de baixa resolução), logo vetorial.
 
 <!-- Os blocos abaixo são mantidos pelo `next dev`: não editar à mão. -->
