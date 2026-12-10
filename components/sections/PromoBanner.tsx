@@ -40,7 +40,7 @@ export function PromoBanner({ badge, title, subtitle, price, oldPrice, validUnti
             <div className="relative aspect-[4/5] overflow-hidden rounded-xl md:aspect-[4/5]">
               <Image
                 src={image}
-                alt=""
+                alt={title}
                 fill
                 sizes="(min-width: 768px) 40vw, 90vw"
                 className="object-cover transition duration-700 hover:scale-105"

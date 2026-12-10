@@ -1,3 +1,36 @@
+# Mundo Car — site PulzLab + TuPanel
+
+Site institucional e catálogo da **Mundo Car Equipamientos** (accesorios, multimedia, LED y estética automotriz — Encarnación, Paraguay). Projeto **piloto** do padrão de sites PulzLab conectados ao CMS **TuPanel**: a estrutura e as regras daqui servem de base para os próximos sites.
+
+## Leia antes de mudar algo
+
+| Tema | Documento |
+|---|---|
+| Ambiente, Node, pacote privado, variáveis, comandos | [docs/setup.md](docs/setup.md) |
+| Pastas, convenções, Next 16 + `cacheComponents`, design system | [docs/architecture.md](docs/architecture.md) |
+| Modelo TuPanel (node por página, paragraph por seção, produtos) e como integrar | [docs/tupanel.md](docs/tupanel.md) |
+| Regras de SEO e Definition of Done | [docs/seo.md](docs/seo.md) |
+| Checklist para criar um site novo neste padrão | [docs/new-site.md](docs/new-site.md) |
+
+## Regras essenciais
+
+- **Next 16 com `cacheComponents`**: dados são dinâmicos por padrão — cache explícito com `'use cache'` + `cacheLife`/`cacheTag`. Consulte `node_modules/next/dist/docs/` antes de usar uma API.
+- **Server Components por padrão**; `'use client'` só para ilhas interativas (menu, carrinho, filtros, galeria). Componentes de seção recebem dados por props e não buscam nada.
+- **Tipos em `data/*` são o contrato** com o TuPanel. Ao integrar, adapte o JSON para o tipo existente — o componente não muda. Pontos de troca: `lib/catalog.ts` (produtos), `data/pages.ts` (páginas/SEO), `data/content.ts` (seções), `data/site.ts` (globais).
+- **SEO**: metadata só via `buildMetadata` (`lib/seo.ts`), nunca canonical no layout; 1 `<h1>` por página; JSON-LD via `<JsonLd>`. Toda mudança em páginas termina com `npm run build` + `npm run seo:check`.
+- **Idioma**: textos do site em espanhol do Paraguai (voseo), preços em guaraníes (`formatGs`); comentários de código em inglês; docs em português.
+- **Cores**: texto branco só sobre `brand-strong`/`brand-stronger`; sobre `cta` (verde) o texto é preto (contraste AA).
+- **Imagens de produto** vêm de fornecedor com fundo branco: ficam em tile claro com `mix-blend-multiply`, não exigem PNG transparente.
+- **Git**: não commitar `.env*`; commits só quando pedido, em branch (não na `main`).
+
+## Estado atual
+
+- Etapa 1 concluída: frontend estático completo (Home, Servicios, Productos + detalhe, Contacto), carrinho local → WhatsApp, SEO base.
+- Etapa 2 (em andamento): integração com o TuPanel seção a seção, começando pelo Hero da Home. Catálogo ainda simulado em `data/catalog-mock.ts`.
+- Pendências do cliente: Instagram, horário, preços reais, textos dos serviços, fotos originais (arquivos `audi-q5-*`/`g700-*` são recortes de baixa resolução), logo vetorial.
+
+<!-- Os blocos abaixo são mantidos pelo `next dev`: não editar à mão. -->
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

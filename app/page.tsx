@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { BrandsStrip } from '@/components/sections/BrandsStrip';
 import { FeaturedProducts } from '@/components/sections/FeaturedProducts';
 import { Hero } from '@/components/sections/Hero';
@@ -7,7 +8,10 @@ import { VisitUs } from '@/components/sections/VisitUs';
 import { WorksGallery } from '@/components/sections/WorksGallery';
 import { hero, promo, topServices, works } from '@/data/content';
 import { site } from '@/data/site';
+import { pageMetadata, pages } from '@/data/pages';
 import { getFeaturedProducts } from '@/lib/catalog';
+
+export const metadata: Metadata = pageMetadata(pages.home);
 
 export default async function Home() {
   const featured = await getFeaturedProducts(4);

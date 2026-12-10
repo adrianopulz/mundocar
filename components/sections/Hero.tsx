@@ -12,6 +12,7 @@ type HeroProps = {
   cta: { label: string; href: string };
   whatsappMessage: string;
   image: string;
+  imageAlt: string;
   highlights: string[];
 };
 
@@ -30,7 +31,7 @@ const HALO = halo(2);
 // filter runs before mask, so the glow needs its own, wider ring
 const HALO_GLOW = halo(16);
 
-export function Hero({ eyebrow, titleLead, titleBrand, subtitle, cta, whatsappMessage, image, highlights }: HeroProps) {
+export function Hero({ eyebrow, titleLead, titleBrand, subtitle, cta, whatsappMessage, image, imageAlt, highlights }: HeroProps) {
   return (
     <section className="relative overflow-hidden">
       <Container className="grid items-center gap-6 pb-12 pt-0 md:grid-cols-[1.05fr_1fr] md:pb-16 md:pt-6">
@@ -67,11 +68,11 @@ export function Hero({ eyebrow, titleLead, titleBrand, subtitle, cta, whatsappMe
         </div>
 
         {/* Visual: photo in a crisp circle + LED halo orbiting the ring */}
-        <div className="relative order-1 mx-auto aspect-square w-full max-w-[420px] md:order-2 md:max-w-[560px]" aria-hidden="true">
+        <div className="relative order-1 mx-auto aspect-square w-full max-w-[420px] md:order-2 md:max-w-[560px]">
           <div className="absolute inset-[12%] rounded-full bg-brand/30 blur-[80px]" />
 
           {/* Speedometer-style tick ring, slow */}
-          <svg viewBox="0 0 100 100" className="absolute inset-0 size-full animate-spin-slow text-white/15">
+          <svg aria-hidden="true" viewBox="0 0 100 100" className="absolute inset-0 size-full animate-spin-slow text-white/15">
             <circle cx="50" cy="50" r="49" fill="none" stroke="currentColor" strokeWidth="0.6" strokeDasharray="0.4 2.2" />
           </svg>
 
@@ -84,7 +85,7 @@ export function Hero({ eyebrow, titleLead, titleBrand, subtitle, cta, whatsappMe
           <div className="absolute inset-[8%] animate-fade-up overflow-hidden rounded-full bg-surface ring-1 ring-white/10">
             <Image
               src={image}
-              alt=""
+              alt={imageAlt}
               fill
               preload
               fetchPriority="high"

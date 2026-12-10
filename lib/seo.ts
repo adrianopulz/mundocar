@@ -1,0 +1,183 @@
+// SEO helpers: one place for <head> metadata and Schema.org (JSON-LD).
+//
+// Rules (see docs/seo.md):
+// - The root layout never sets `alternates.canonical`: every page passes its own
+//   path through `buildMetadata`, otherwise inner pages inherit "/".
+// - Next merges metadata shallowly: a page that sets `openGraph` replaces the
+//   layout's whole `openGraph` object. `buildMetadata` always returns the full
+//   object (siteName, locale, type, url, images) so nothing gets lost.
+// - JSON-LD only states what is visible on the page (e.g. no price in `offers`
+//   if the page shows "Consultar precio").
+import type { Metadata } from 'next';
+import { site } from '@/data/site';
+import type { CatalogProduct } from '@/lib/catalog';
+
+export const SITE_URL = site.url;
+export const LOCALE = 'es_PY';
+
+export const DEFAULT_TITLE = 'Mundo Car | Accesorios para tu auto en Encarnación';
+export const DEFAULT_DESCRIPTION =
+  'Multimedia, iluminación LED, accesorios y estética automotriz en Encarnación, Paraguay. Productos de las mejores marcas e instalación en nuestro taller.';
+
+/** 1200×630, generated from the hero photo + logo (public/og-image.jpg). */
+export const DEFAULT_OG_IMAGE = {
+  url: '/og-image.jpg',
+  width: 1200,
+  height: 630,
+  alt: 'Mundo Car Equipamientos — accesorios para tu auto en Encarnación',
+};
+
+/** Ids that tie the JSON-LD nodes together (and to the PulzLab ecosystem). */
+export const BUSINESS_ID = `${SITE_URL}/#business`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
+export const PULZLAB_ORG = {
+  '@type': 'Organization',
+  '@id': 'https://pulzlab.com.py/#organization',
+  name: 'PulzLab',
+  url: 'https://pulzlab.com.py',
+} as const;
+
+export function absoluteUrl(path: string) {
+  if (/^https?:\/\//.test(path)) return path;
+  return path === '/' ? SITE_URL : `${SITE_URL}${path.startsWith('/') ? '' : '/'}${path}`;
+}
+
+/**
+ * Joins text parts and cuts at a word boundary so the meta description stays
+ * within ~160 chars (for CMS content that has no dedicated SEO field).
+ */
+export function metaDescription(parts: (string | undefined)[], max = 160) {
+  const text = parts.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  return `${cut.slice(0, cut.lastIndexOf(' ')).replace(/[\s,.;:]+$/, '')}…`;
+}
+
+type BuildMetadataOptions = {
+  /** Route path, e.g. "/servicios". Becomes the canonical. */
+  path: string;
+  /** Full <title>, brand included (50–60 chars). Not passed through the layout template. */
+  title: string;
+  /** 140–160 chars, unique per page. */
+  description: string;
+  /** Social image (site-relative or absolute). Defaults to the site OG image. */
+  image?: string;
+  imageAlt?: string;
+  type?: 'website' | 'article';
+};
+
+export function buildMetadata({ path, title, description, image, imageAlt, type = 'website' }: BuildMetadataOptions): Metadata {
+  const images = image
+    ? [{ url: image, alt: imageAlt ?? title }]
+    : [{ ...DEFAULT_OG_IMAGE, alt: imageAlt ?? DEFAULT_OG_IMAGE.alt }];
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      title,
+      description,
+      url: path,
+      siteName: site.name,
+      locale: LOCALE,
+      type,
+      images,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: images.map((i) => i.url),
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// JSON-LD builders (render with <JsonLd data={...} />)
+// ---------------------------------------------------------------------------
+
+/** Site-wide graph: the business (LocalBusiness subtype) + the website. Rendered in the root layout. */
+export function siteJsonLd() {
+  const sameAs = Object.values(site.social).filter((u): u is string => Boolean(u));
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'AutoPartsStore',
+        '@id': BUSINESS_ID,
+        name: site.name,
+        alternateName: `${site.name} ${site.tagline}`,
+        url: SITE_URL,
+        logo: absoluteUrl('/logo.png'),
+        image: absoluteUrl(DEFAULT_OG_IMAGE.url),
+        description: DEFAULT_DESCRIPTION,
+        telephone: site.phoneE164,
+        address: {
+          '@type': 'PostalAddress',
+          streetAddress: site.streetAddress,
+          addressLocality: 'Encarnación',
+          addressRegion: 'Itapúa',
+          addressCountry: 'PY',
+        },
+        areaServed: [
+          { '@type': 'City', name: 'Encarnación' },
+          { '@type': 'AdministrativeArea', name: 'Itapúa' },
+        ],
+        // TODO: openingHoursSpecification once the client confirms hours (site.hours)
+        ...(sameAs.length ? { sameAs } : {}),
+      },
+      {
+        '@type': 'WebSite',
+        '@id': WEBSITE_ID,
+        url: SITE_URL,
+        name: site.name,
+        inLanguage: 'es-PY',
+        publisher: { '@id': BUSINESS_ID },
+        creator: PULZLAB_ORG,
+      },
+    ],
+  };
+}
+
+export type BreadcrumbItem = { label: string; href?: string };
+
+/** BreadcrumbList for the visible breadcrumb. The last item (current page) has no `item` URL. */
+export function breadcrumbJsonLd(items: BreadcrumbItem[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.label,
+      ...(c.href && i < items.length - 1 ? { item: absoluteUrl(c.href) } : {}),
+    })),
+  };
+}
+
+/** Product page. `offers` only when the page shows a price. */
+export function productJsonLd(product: CatalogProduct) {
+  const url = absoluteUrl(`/productos/${product.slug}`);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    '@id': `${url}#product`,
+    name: product.name,
+    description: product.summary,
+    image: product.images.map(absoluteUrl),
+    brand: { '@type': 'Brand', name: product.brand },
+    category: product.category,
+    url,
+    ...(product.price
+      ? {
+          offers: {
+            '@type': 'Offer',
+            url,
+            price: product.price,
+            priceCurrency: 'PYG',
+            seller: { '@id': BUSINESS_ID },
+          },
+        }
+      : {}),
+  };
+}

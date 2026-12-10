@@ -4,7 +4,9 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { WhatsappFloat } from '@/components/layout/WhatsappFloat';
 import { CartDrawer } from '@/components/cart/CartDrawer';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { site } from '@/data/site';
+import { DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, DEFAULT_TITLE, LOCALE, siteJsonLd } from '@/lib/seo';
 import './globals.css';
 
 const montserrat = Montserrat({
@@ -21,18 +23,30 @@ const exo = Exo_2({
   display: 'swap',
 });
 
+// Site-wide defaults only. No `alternates.canonical` here: each page sets its own
+// via buildMetadata (lib/seo.ts), otherwise inner pages would inherit "/".
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: 'Mundo Car | Accesorios y equipamientos para tu auto en Encarnación',
-    template: '%s | Mundo Car',
+    default: DEFAULT_TITLE,
+    template: `%s | ${site.name}`,
   },
-  description:
-    'Accesorios, multimedia, iluminación LED y estética automotriz en Encarnación, Paraguay. Transforma tu auto con Mundo Car.',
+  description: DEFAULT_DESCRIPTION,
+  applicationName: site.name,
+  robots: { index: true, follow: true },
   openGraph: {
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
     siteName: site.name,
-    locale: 'es_PY',
+    locale: LOCALE,
     type: 'website',
+    images: [DEFAULT_OG_IMAGE],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE.url],
   },
 };
 
@@ -46,6 +60,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="es-PY" className={`${montserrat.variable} ${exo.variable}`}>
       <body className="flex min-h-screen flex-col overflow-x-hidden font-sans font-light">
+        <JsonLd data={siteJsonLd()} />
         <Header />
         <main className="flex-1">{children}</main>
         <Footer />

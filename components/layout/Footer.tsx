@@ -1,7 +1,9 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { cacheLife } from 'next/cache';
 import { Container } from '@/components/ui/Container';
 import { menuItems, site } from '@/data/site';
+import { PULZLAB_ORG } from '@/lib/seo';
 
 async function CurrentYear() {
   'use cache';
@@ -29,13 +31,25 @@ export function Footer() {
             </ul>
           </nav>
         </div>
-        <address className="pb-28 text-center not-italic leading-relaxed sm:pb-12">
+        <address className="text-center not-italic leading-relaxed">
           {site.address}
           <br />
           <a href={`tel:${site.phoneE164}`} className="transition-colors hover:text-white">
             {site.phoneDisplay}
           </a>
         </address>
+        {/* Ecosystem credit: followable link (rel="noopener" only — see docs/seo.md) */}
+        <div className="flex justify-center pb-28 pt-8 sm:pb-12">
+          <a
+            href={PULZLAB_ORG.url}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex items-center gap-2 text-xs text-white/40 transition-colors hover:text-white/80 [&>img]:opacity-50 [&>img]:transition-opacity hover:[&>img]:opacity-90"
+          >
+            <span>Desarrollado por</span>
+            <Image src="/pulzlab-logo-white.svg" alt={PULZLAB_ORG.name} width={71} height={18} className="h-[18px] w-auto" />
+          </a>
+        </div>
       </Container>
     </footer>
   );

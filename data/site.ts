@@ -8,6 +8,8 @@ export const site = {
   phoneE164: '+595975622211',
   whatsapp: 'https://wa.me/595975622211',
   address: 'Cerro Corá c/ Honorio González. Encarnación - Py',
+  /** Street only, for Schema.org PostalAddress (city/region/country live in lib/seo.ts). */
+  streetAddress: 'Cerro Corá c/ Honorio González',
   mapsQuery: 'Cerro Corá y Honorio González, Encarnación, Paraguay',
   social: {
     facebook: 'https://www.facebook.com/profile.php?id=61584039980807',

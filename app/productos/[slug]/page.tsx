@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { buildMetadata, metaDescription, productJsonLd } from '@/lib/seo';
 import { AddToCart } from '@/components/cart/AddToCart';
 import { ProductGallery } from '@/components/catalog/ProductGallery';
 import { ProductCard } from '@/components/sections/ProductCard';
@@ -20,12 +22,13 @@ export async function generateMetadata({ params }: PageProps<'/productos/[slug]'
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) return {};
-  return {
-    title: product.name,
-    description: product.summary,
-    alternates: { canonical: `/productos/${product.slug}` },
-    openGraph: { images: [product.images[0]] },
-  };
+  return buildMetadata({
+    path: `/productos/${product.slug}`,
+    title: `${product.name} | Mundo Car`,
+    description: metaDescription([product.summary, ...product.description]),
+    image: product.images[0],
+    imageAlt: product.name,
+  });
 }
 
 export default async function ProductPage({ params }: PageProps<'/productos/[slug]'>) {
@@ -36,6 +39,7 @@ export default async function ProductPage({ params }: PageProps<'/productos/[slu
 
   return (
     <>
+      <JsonLd data={productJsonLd(product)} />
       <Container className="pt-2">
         <Breadcrumbs
           className="mb-8"
