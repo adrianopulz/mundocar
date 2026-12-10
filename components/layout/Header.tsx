@@ -14,8 +14,8 @@ export function Header() {
           <Image
             src="/logo.png"
             alt="Mundo Car Equipamientos"
-            width={198}
-            height={157}
+            width={362}
+            height={284}
             loading="eager"
             className="h-16 w-auto md:h-[110px]"
           />
