@@ -6,8 +6,13 @@ import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
 import { getSiteData } from '@adrianopulz/next-cms-core/server';
 import type { HeroProps } from '@/components/sections/Hero';
-import { featuredServices as staticFeaturedServices, hero as staticHero } from '@/data/content';
-import type { ServiceCard, ServicesSection } from '@/data/content';
+import {
+  BENTO_SHAPES,
+  featuredServices as staticFeaturedServices,
+  hero as staticHero,
+  recentWorks as staticRecentWorks,
+} from '@/data/content';
+import type { ServiceCard, ServicesSection, Work, WorksSection } from '@/data/content';
 import { site } from '@/data/site';
 
 // ---------------------------------------------------------------------------
@@ -30,7 +35,13 @@ export type CmsComponent =
         text?: string | null;
         /** Which section the cards are: 'featured_services', … */
         variation?: string;
-        cards?: { title?: string; text?: string | null; link?: CmsLink; image?: CmsImage }[];
+        cards?: {
+          title?: string;
+          subtitle?: string | null;
+          text?: string | null;
+          link?: CmsLink | null;
+          image?: CmsImage | null;
+        }[];
       };
     }
   | { type: string; data: Record<string, unknown> };
@@ -100,6 +111,23 @@ function splitBrand(title: string): Pick<HeroProps, 'titleLead' | 'titleBrand'> 
   return { titleLead: trimmed, titleBrand: '' };
 }
 
+/** TuPanel rich text ("<p>…</p>\n") → plain text, for short intro lines. */
+function htmlToText(html: string | null | undefined) {
+  if (!html) return undefined;
+  const text = html
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text || undefined;
+}
+
 function imageUrl(img: CmsImage) {
   return typeof img === 'string' ? img : img.url;
 }
@@ -140,7 +168,35 @@ export async function getHomeFeaturedServices(): Promise<ServicesSection> {
   if (!cards.length) return staticFeaturedServices;
   return {
     title: data?.title || staticFeaturedServices.title,
-    text: data?.text || undefined,
+    text: htmlToText(data?.text),
     cards,
+  };
+}
+
+/**
+ * Home "Trabajos recientes": `cards` paragraph, variation `bento`. Card
+ * `title` is the big name, `subtitle` the small label above it. Shapes come
+ * from the position (BENTO_SHAPES): reorder in TuPanel to change them.
+ */
+export async function getHomeRecentWorks(): Promise<WorksSection> {
+  const cms = await getCmsSite();
+  const data = findComponent(cms?.pages.home, 'cards', 'bento')?.data;
+  const works: Work[] = (data?.cards ?? [])
+    .filter((card) => card.title && card.image)
+    .map((card, i) => {
+      const image = typeof card.image === 'string' ? { url: card.image } : card.image!;
+      return {
+        image: image.url,
+        alt: image.alt || undefined,
+        title: card.title!,
+        tag: card.subtitle || '',
+        shape: BENTO_SHAPES[i % BENTO_SHAPES.length],
+      };
+    });
+  if (!works.length) return staticRecentWorks;
+  return {
+    title: data?.title || staticRecentWorks.title,
+    text: htmlToText(data?.text),
+    works,
   };
 }

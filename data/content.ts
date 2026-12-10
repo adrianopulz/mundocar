@@ -25,11 +25,15 @@ export type Promo = {
 
 export type Work = {
   image: string;
+  /** Falls back to "title — tag". */
+  alt?: string;
   title: string;
   tag: string;
   /** Grid shape on desktop */
   shape?: 'tall' | 'wide';
 };
+
+export type WorksSection = { title: string; text?: string; works: Work[] };
 
 const LOREM_SERVICE =
   'Nos especializamos en brindar soluciones completas para tu vehículo, combinando calidad, tecnología y atención personalizada. Ofrecemos servicios de estética automotriz, pulido y detallado, instalación de accesorios, cámaras, multimedia, iluminación y mucho más.';
@@ -97,6 +101,12 @@ export const featuredServices: ServicesSection = {
   cards: services.slice(0, 3).map((s) => ({ title: s.title, href: `/servicios#${s.slug}`, image: s.image })),
 };
 
+/**
+ * Bento shapes by position: tall | wide + 2 small | tall (4×2 grid). TuPanel
+ * has no shape field, so CMS cards take the shape of their position.
+ */
+export const BENTO_SHAPES: Work['shape'][] = ['tall', 'wide', 'tall', undefined, undefined];
+
 export const works: Work[] = [
   // Order fills a 4×2 bento: tall | wide + 2 small | tall
   { image: '/images/trabajos/estribera.jpg', title: 'Estriberas', tag: 'Accesorios', shape: 'tall' },
@@ -105,6 +115,12 @@ export const works: Work[] = [
   { image: '/images/trabajos/faros.jpg', title: 'Antes y después', tag: 'Restauración de faros' },
   { image: '/images/trabajos/audi-q5-taller.jpg', title: 'Audi Q5', tag: 'Ingreso al taller' },
 ];
+
+export const recentWorks: WorksSection = {
+  title: 'Trabajos recientes',
+  text: 'Autos que pasaron por nuestro taller esta semana.',
+  works,
+};
 
 export const promo: Promo = {
   badge: '-20%',

@@ -107,12 +107,14 @@ No site, isso vira `lib/cms.ts`:
 - `getCmsSite()`: a chamada cacheada, com tag `site-data`;
 - os tipos `CmsSite` / `CmsPage` / `CmsComponent`;
 - um getter por seção (`getHomeHero()`, `getHomeFeaturedServices()`, …), que devolve o tipo local já mesclado com o estático;
+- `htmlToText()`: textos de rich text do TuPanel (`"<p>…</p>\n"`) usados como linha curta viram texto puro;
 - `findComponent(page, type, variation?)`: uma página pode ter vários paragraphs do mesmo tipo (ex.: vários `cards`), e o `variation` separa um do outro.
 
 | Seção | Paragraph | Campos usados | Continua estático |
 |---|---|---|---|
 | Hero da Home | `hero` | `title` (se terminar com o nome do site, o nome ganha destaque), `subtitle`, `link`, `images` (várias imagens se alternam com fade a cada 5,5s) | eyebrow, mensagem do WhatsApp, destaques |
 | Servicios más buscados (Home) | `cards`, `variation: featured_services` | `title`, `text` (opcional, abaixo do título), `cards[].title`, `cards[].link.url`, `cards[].image`. Card sem título, link ou imagem é ignorado | botão "Más servicios" |
+| Trabajos recientes (Home) | `cards`, `variation: bento` | `title`, `text` (HTML vira texto puro), `cards[].title` (nome grande), `cards[].subtitle` (etiqueta verde acima), `cards[].image` (`url` + `alt`). O formato vem da **posição**: 1º alto, 2º largo, 3º alto, 4º e 5º normais (ordem do grid 4×2). Para mudar o formato, reordene no TuPanel | botão "Ver más trabajos" (Facebook) |
 
 ### Imagens do TuPanel
 
