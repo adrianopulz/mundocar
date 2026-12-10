@@ -9,7 +9,7 @@ export function Header() {
   return (
     <header className="relative z-30">
       <TopBar />
-      <Container className="flex h-24 items-center justify-between md:h-[150px]">
+      <Container className="flex h-[76px] items-center justify-between md:h-[150px]">
         <Link href="/" aria-label="Mundo Car — inicio" className="shrink-0">
           <Image
             src="/logo.png"
@@ -17,7 +17,7 @@ export function Header() {
             width={362}
             height={284}
             loading="eager"
-            className="h-16 w-auto md:h-[110px]"
+            className="h-[60px] w-auto md:h-[110px]"
           />
         </Link>
         <div className="flex items-center gap-2 md:gap-8">

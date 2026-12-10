@@ -33,7 +33,7 @@ const HALO_GLOW = halo(16);
 export function Hero({ eyebrow, titleLead, titleBrand, subtitle, cta, whatsappMessage, image, highlights }: HeroProps) {
   return (
     <section className="relative overflow-hidden">
-      <Container className="grid items-center gap-6 pb-12 pt-2 md:grid-cols-[1.05fr_1fr] md:pb-16 md:pt-6">
+      <Container className="grid items-center gap-6 pb-12 pt-0 md:grid-cols-[1.05fr_1fr] md:pb-16 md:pt-6">
         {/* Copy */}
         <div className="relative z-10 order-2 md:order-1">
           <p className="animate-fade-up font-display text-sm font-medium uppercase tracking-[0.25em] text-brand" style={delay(50)}>

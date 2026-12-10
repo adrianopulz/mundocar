@@ -105,6 +105,12 @@
     color: #fff;
   }
 
+  /* Tailwind v4 removeu o cursor pointer padrão dos botões. */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+
   h1,
   h2,
   h3,

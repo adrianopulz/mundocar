@@ -10,7 +10,7 @@ export function CartButton() {
     <button
       type="button"
       onClick={() => cart.setOpen(true)}
-      className="relative flex size-11 items-center justify-center rounded-full text-white transition-colors hover:text-brand"
+      className="relative flex size-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 hover:text-brand focus-visible:bg-white/10"
       aria-label={count ? `Abrir carrito (${count} productos)` : 'Abrir carrito'}
     >
       <CartIcon className="size-6" />

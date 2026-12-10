@@ -29,7 +29,7 @@ export function SocialLinks({ className = '' }: { className?: string }) {
 
 export function TopBar() {
   return (
-    <div className="bg-surface-2 text-[13px] font-normal">
+    <div className="hidden bg-surface-2 text-[13px] font-normal md:block">
       <Container className="flex h-10 items-center justify-end gap-6">
         <a href={`tel:${site.phoneE164}`} className="font-light text-muted transition-colors hover:text-white">
           {site.phoneDisplay}
