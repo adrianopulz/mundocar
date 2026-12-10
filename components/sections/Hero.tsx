@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
-import { CheckIcon, GearRing, WhatsappIcon } from '@/components/ui/icons';
+import { CheckIcon, WhatsappIcon } from '@/components/ui/icons';
 import { whatsappLink } from '@/data/site';
 
 type HeroProps = {
@@ -16,7 +16,19 @@ type HeroProps = {
 };
 
 const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
-const MASK = 'radial-gradient(ellipse 50% 50% at 50% 50%, #000 45%, transparent 100%)';
+/** Comet-like arc of light, masked down to a ring `px` thick. */
+const halo = (px: number) => {
+  const mask = `radial-gradient(farthest-side, transparent calc(100% - ${px + 1}px), #000 calc(100% - ${px}px))`;
+  return {
+    background:
+      'conic-gradient(from 0turn, transparent 0turn 0.55turn, rgb(0 138 206 / 0.15) 0.65turn, #008ace 0.86turn, #dff3ff 0.9turn, transparent 0.905turn)',
+    mask,
+    WebkitMask: mask,
+  };
+};
+const HALO = halo(2);
+// filter runs before mask, so the glow needs its own, wider ring
+const HALO_GLOW = halo(16);
 
 export function Hero({ eyebrow, titleLead, titleBrand, subtitle, cta, whatsappMessage, image, highlights }: HeroProps) {
   return (
@@ -54,28 +66,35 @@ export function Hero({ eyebrow, titleLead, titleBrand, subtitle, cta, whatsappMe
           </ul>
         </div>
 
-        {/* Visual */}
-        <div className="relative order-1 aspect-[4/3] w-full md:order-2 md:aspect-square" aria-hidden="true">
-          <div className="absolute left-1/2 top-1/2 size-[70%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand/25 blur-[90px]" />
-          <GearRing className="absolute left-1/2 top-1/2 size-[100%] -translate-x-1/2 -translate-y-1/2 animate-spin-slow text-brand/25" />
+        {/* Visual: photo in a crisp circle + LED halo orbiting the ring */}
+        <div className="relative order-1 mx-auto aspect-square w-full max-w-[420px] md:order-2 md:max-w-[560px]" aria-hidden="true">
+          <div className="absolute inset-[12%] rounded-full bg-brand/30 blur-[80px]" />
 
-          <div
-            className="absolute inset-0 animate-fade-up overflow-hidden"
-            style={{ ...delay(0), maskImage: MASK, WebkitMaskImage: MASK }}
-          >
+          {/* Speedometer-style tick ring, slow */}
+          <svg viewBox="0 0 100 100" className="absolute inset-0 size-full animate-spin-slow text-white/15">
+            <circle cx="50" cy="50" r="49" fill="none" stroke="currentColor" strokeWidth="0.6" strokeDasharray="0.4 2.2" />
+          </svg>
+
+          {/* Static ring + orbiting light (blurred copy = glow) */}
+          <div className="absolute inset-[4%] rounded-full border border-white/10" />
+          <div className="absolute inset-[calc(4%-7px)] animate-orbit rounded-full opacity-70 blur-[8px]" style={HALO_GLOW} />
+          <div className="absolute inset-[4%] animate-orbit rounded-full" style={HALO} />
+
+          {/* Photo */}
+          <div className="absolute inset-[8%] animate-fade-up overflow-hidden rounded-full bg-surface ring-1 ring-white/10">
             <Image
               src={image}
               alt=""
               fill
               preload
               fetchPriority="high"
-              sizes="(min-width: 768px) 50vw, 100vw"
+              sizes="(min-width: 768px) 520px, 90vw"
               className="animate-ken-burns object-cover"
             />
             <div className="absolute inset-y-0 left-0 w-1/4 animate-sweep bg-linear-to-r from-transparent via-white/15 to-transparent" />
+            {/* Vignette so the edge reads as a lens, not a crop */}
+            <div className="absolute inset-0 rounded-full shadow-[inset_0_0_60px_20px_rgba(0,0,0,0.75)]" />
           </div>
-
-          <div className="absolute bottom-[12%] left-[18%] right-[18%] h-[2px] origin-center animate-led rounded-full bg-linear-to-r from-transparent via-brand to-transparent shadow-[0_0_18px_3px] shadow-brand/70" />
         </div>
       </Container>
     </section>

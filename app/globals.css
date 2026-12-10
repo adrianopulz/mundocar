@@ -31,6 +31,7 @@
   --animate-sweep: sweep 5.5s ease-in-out infinite;
   --animate-led: led 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
   --animate-shine: shine 6s linear infinite;
+  --animate-orbit: spin 7s linear infinite;
 
   @keyframes shine {
     from {
