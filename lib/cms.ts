@@ -13,6 +13,8 @@ import {
   recentWorks as staticRecentWorks,
 } from '@/data/content';
 import type { ServiceCard, ServicesSection, Work, WorksSection } from '@/data/content';
+import { getFeaturedProducts, getProducts, type ProductCardData } from '@/lib/catalog';
+import { normalize } from '@/lib/format';
 import { site } from '@/data/site';
 
 // ---------------------------------------------------------------------------
@@ -199,4 +201,59 @@ export async function getHomeRecentWorks(): Promise<WorksSection> {
     text: htmlToText(data?.text),
     works,
   };
+}
+
+/** "Gs. 95.000" / "<p>95.000</p>" → 95000. No number → undefined ("Consultar precio"). */
+function parseGs(text: string | null | undefined) {
+  const match = htmlToText(text)?.match(/\d[\d.,]*/);
+  if (!match) return undefined;
+  const value = Number(match[0].replace(/[.,]/g, ''));
+  return value > 0 ? value : undefined;
+}
+
+/** "/productos/<slug>" (also full URLs) → slug. */
+function productSlugFromUrl(url: string | undefined) {
+  return url?.match(/\/productos\/([^/?#]+)/)?.[1];
+}
+
+export type FeaturedProductsSection = { title: string; products: ProductCardData[] };
+
+/**
+ * Home "Productos destacados": `cards` paragraph, variation
+ * `featured_products`, picked by hand in TuPanel (not from the products
+ * endpoint). Card: `title` = name, `subtitle` = brand, `text` = price,
+ * `image`. The product page comes from `link` ("/productos/<slug>") or, without
+ * a link, from a catalog product with the same name. Cards that match no
+ * product are skipped, so the card and the cart never point to a missing page.
+ */
+export async function getHomeFeaturedProducts(): Promise<FeaturedProductsSection> {
+  const fallbackTitle = 'Productos destacados';
+  const [cms, catalog] = await Promise.all([getCmsSite(), getProducts()]);
+  const data = findComponent(cms?.pages.home, 'cards', 'featured_products')?.data;
+  const bySlug = new Map(catalog.map((p) => [p.slug, p]));
+  const byName = new Map(catalog.map((p) => [normalize(p.name), p]));
+
+  const products: ProductCardData[] = (data?.cards ?? []).flatMap((card) => {
+    if (!card.title) return [];
+    const linked = productSlugFromUrl(card.link?.url);
+    const product = linked ? bySlug.get(linked) : byName.get(normalize(card.title));
+    if (!product) {
+      console.warn(`[cms] Producto destacado sin producto en el catálogo: "${card.title}"`);
+      return [];
+    }
+    const image = card.image ? (typeof card.image === 'string' ? { url: card.image } : card.image) : undefined;
+    return [
+      {
+        slug: product.slug,
+        name: card.title,
+        brand: card.subtitle || product.brand,
+        price: parseGs(card.text) ?? product.price,
+        images: image ? [image.url] : product.images,
+        imageAlt: image?.alt || undefined,
+      },
+    ];
+  });
+
+  if (!products.length) return { title: data?.title || fallbackTitle, products: await getFeaturedProducts(4) };
+  return { title: data?.title || fallbackTitle, products };
 }

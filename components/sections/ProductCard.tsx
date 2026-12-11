@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { QuickAdd } from '@/components/cart/AddToCart';
-import type { CatalogProduct } from '@/lib/catalog';
+import type { ProductCardData } from '@/lib/catalog';
 import { formatGs } from '@/lib/format';
 
 /**
@@ -9,7 +9,7 @@ import { formatGs } from '@/lib/format';
  * backgrounds. `mix-blend-multiply` turns that white into the tile colour,
  * so no transparent PNGs are needed.
  */
-export function ProductCard({ product, priority = false }: { product: CatalogProduct; priority?: boolean }) {
+export function ProductCard({ product, priority = false }: { product: ProductCardData; priority?: boolean }) {
   const image = product.images[0];
   return (
     <article className="group relative">
@@ -17,7 +17,7 @@ export function ProductCard({ product, priority = false }: { product: CatalogPro
         <div className="relative aspect-square overflow-hidden rounded-lg bg-tile">
           <Image
             src={image}
-            alt={product.name}
+            alt={product.imageAlt || product.name}
             fill
             loading={priority ? 'eager' : 'lazy'}
             sizes="(min-width: 1024px) 280px, (min-width: 640px) 30vw, 45vw"

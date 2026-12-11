@@ -5,6 +5,12 @@ import { catalogMock, type CatalogProduct } from '@/data/catalog-mock';
 
 export type { CatalogProduct };
 
+/** What a product card shows; full products and TuPanel home cards both fit. */
+export type ProductCardData = Pick<CatalogProduct, 'slug' | 'name' | 'brand' | 'price' | 'images'> & {
+  /** Falls back to the product name. */
+  imageAlt?: string;
+};
+
 export async function getProducts(): Promise<CatalogProduct[]> {
   'use cache';
   cacheLife('hours');

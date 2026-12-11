@@ -9,8 +9,7 @@ import { WorksGallery } from '@/components/sections/WorksGallery';
 import { promo } from '@/data/content';
 import { site } from '@/data/site';
 import { pageMetadata, pages } from '@/data/pages';
-import { getFeaturedProducts } from '@/lib/catalog';
-import { getHomeFeaturedServices, getHomeHero, getHomeRecentWorks } from '@/lib/cms';
+import { getHomeFeaturedProducts, getHomeFeaturedServices, getHomeHero, getHomeRecentWorks } from '@/lib/cms';
 
 export const metadata: Metadata = pageMetadata(pages.home);
 
@@ -19,7 +18,7 @@ export default async function Home() {
     getHomeHero(),
     getHomeFeaturedServices(),
     getHomeRecentWorks(),
-    getFeaturedProducts(4),
+    getHomeFeaturedProducts(),
   ]);
   return (
     <>
@@ -27,7 +26,7 @@ export default async function Home() {
       <BrandsStrip brands={site.brands} />
       <ServicesGrid {...featuredServices} />
       <WorksGallery {...recentWorks} />
-      <FeaturedProducts title="Productos destacados" products={featured} />
+      <FeaturedProducts {...featured} />
       <PromoBanner {...promo} />
       <VisitUs />
     </>

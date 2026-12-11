@@ -107,6 +107,7 @@ No site, isso vira `lib/cms.ts`:
 - `getCmsSite()`: a chamada cacheada, com tag `site-data`;
 - os tipos `CmsSite` / `CmsPage` / `CmsComponent`;
 - um getter por seção (`getHomeHero()`, `getHomeFeaturedServices()`, …), que devolve o tipo local já mesclado com o estático;
+- `parseGs()`: preço digitado como texto (`"<p>Gs. 95.000</p>"`) → número;
 - `htmlToText()`: textos de rich text do TuPanel (`"<p>…</p>\n"`) usados como linha curta viram texto puro;
 - `findComponent(page, type, variation?)`: uma página pode ter vários paragraphs do mesmo tipo (ex.: vários `cards`), e o `variation` separa um do outro.
 
@@ -115,6 +116,7 @@ No site, isso vira `lib/cms.ts`:
 | Hero da Home | `hero` | `title` (se terminar com o nome do site, o nome ganha destaque), `subtitle`, `link`, `images` (várias imagens se alternam com fade a cada 5,5s) | eyebrow, mensagem do WhatsApp, destaques |
 | Servicios más buscados (Home) | `cards`, `variation: featured_services` | `title`, `text` (opcional, abaixo do título), `cards[].title`, `cards[].link.url`, `cards[].image`. Card sem título, link ou imagem é ignorado | botão "Más servicios" |
 | Trabajos recientes (Home) | `cards`, `variation: bento` | `title`, `text` (HTML vira texto puro), `cards[].title` (nome grande), `cards[].subtitle` (etiqueta verde acima), `cards[].image` (`url` + `alt`). O formato vem da **posição**: 1º alto, 2º largo, 3º alto, 4º e 5º normais (ordem do grid 4×2). Para mudar o formato, reordene no TuPanel | botão "Ver más trabajos" (Facebook) |
+| Productos destacados (Home) | `cards`, `variation: featured_products` (escolhidos à mão, não vêm do endpoint de produtos) | `title`, `cards[].title` (nome), `cards[].subtitle` (marca), `cards[].text` (preço, ex. `Gs. 95.000`; sem número = "Consultar precio"), `cards[].image`. A página do produto sai de `cards[].link.url` (`/productos/<slug>`) ou, sem link, do produto do catálogo com o mesmo nome. Card sem produto correspondente é ignorado (aviso `[cms]` no log). Nenhum card válido = destacados do catálogo | botões "Ver todos" |
 
 ### Imagens do TuPanel
 

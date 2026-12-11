@@ -1,11 +1,11 @@
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { Reveal } from '@/components/ui/Reveal';
-import type { CatalogProduct } from '@/lib/catalog';
+import type { ProductCardData } from '@/lib/catalog';
 import { ProductCard } from './ProductCard';
 import { SectionTitle } from './SectionTitle';
 
-export function FeaturedProducts({ title, products }: { title: string; products: CatalogProduct[] }) {
+export function FeaturedProducts({ title, products }: { title: string; products: ProductCardData[] }) {
   return (
     <section className="py-12 md:py-16">
       <Container>
