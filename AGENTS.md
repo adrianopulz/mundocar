@@ -10,7 +10,7 @@ Site institucional e catálogo da **Mundo Car Equipamientos** (accesorios, multi
 | Pastas, convenções, Next 16 + `cacheComponents`, design system | [docs/architecture.md](docs/architecture.md) |
 | Modelo TuPanel (node por página, paragraph por seção, produtos) e como integrar | [docs/tupanel.md](docs/tupanel.md) |
 | Regras de SEO e Definition of Done | [docs/seo.md](docs/seo.md) |
-| Checklist para criar um site novo neste padrão | [docs/new-site.md](docs/new-site.md) |
+| Site novo neste padrão (skill `pulzlab-new-site`) | [docs/new-site.md](docs/new-site.md) |
 
 ## Regras essenciais
 
