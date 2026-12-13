@@ -15,13 +15,20 @@ import { catalogHref } from '@/lib/catalog-query';
 import { getSiteContact } from '@/lib/cms';
 import { formatPrice } from '@/lib/format';
 
+// Cache Components refuses an empty generateStaticParams. With no products in
+// TuPanel yet, a placeholder keeps the build going and renders a 404 (product
+// slugs never start with "_"). Real slugs are still served on demand.
+const PLACEHOLDER_SLUG = '__placeholder__';
+
 export async function generateStaticParams() {
   const products = await getProducts();
+  if (products.length === 0) return [{ slug: PLACEHOLDER_SLUG }];
   return products.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<'/productos/[slug]'>): Promise<Metadata> {
   const { slug } = await params;
+  if (slug === PLACEHOLDER_SLUG) return {};
   const product = await getProduct(slug);
   if (!product) return {};
   return buildMetadata({
@@ -36,6 +43,7 @@ export async function generateMetadata({ params }: PageProps<'/productos/[slug]'
 
 export default async function ProductPage({ params }: PageProps<'/productos/[slug]'>) {
   const { slug } = await params;
+  if (slug === PLACEHOLDER_SLUG) notFound();
   const product = await getProduct(slug);
   if (!product) notFound();
   const [related, contact] = await Promise.all([getRelatedProducts(product), getSiteContact()]);
