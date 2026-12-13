@@ -170,7 +170,7 @@ Mapeamento para `CatalogProduct`:
 | `price` (`"1750000.00"`, `null`) | `price` (número; `null`/0 = "Consultar precio" e sem `offers` no JSON-LD) |
 | `is_dolar` | `currency: 'USD'` → `US$ 1.750`; no carrinho vai como "consultar precio" |
 | `out_of_stock` | `outOfStock`: selo "Sin stock", sem botão de carrinho (só WhatsApp); JSON-LD `availability` |
-| `short_description` | `summary` (no detalhe, sem ela, o 1º parágrafo da descrição) |
+| `short_description` | `summary`, abaixo do título; sem ela, nada (a descrição longa já aparece embaixo e duplicaria) |
 | `changed` | `updatedAt` → `lastModified` no sitemap |
 | `image` / `images[]` (`{url, alt}`) | `images`, `imageAlt` (alt da imagem principal; vazio = nome do produto) |
 | `description` (HTML), `key_features`, `specifications` | `description[]` (um texto por `<p>`), `features`, `specs {label, value}` |

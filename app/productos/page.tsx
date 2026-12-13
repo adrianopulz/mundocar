@@ -119,7 +119,7 @@ function CatalogEmpty({
 function CatalogSkeleton() {
   return (
     <div aria-hidden>
-      <div className="-mx-5 mb-8 h-[8.5rem] border-b border-line px-5 py-4 sm:-mx-8 sm:px-8 lg:-mx-10 lg:h-20 lg:px-10" />
+      <div className="-mx-5 mb-8 h-[9.75rem] border-b border-line px-5 py-4 sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10" />
       <ul className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">
         {Array.from({ length: 8 }, (_, i) => (
           <li key={i}>

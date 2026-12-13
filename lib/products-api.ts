@@ -166,7 +166,6 @@ export async function fetchTuPanelProduct(slug: string): Promise<CatalogProduct 
   const description = paragraphs(p.description);
   return {
     ...product,
-    summary: product.summary || description[0] || '',
     description,
     features: p.key_features?.length ? p.key_features : undefined,
     specs: p.specifications

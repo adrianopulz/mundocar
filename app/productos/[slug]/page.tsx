@@ -64,7 +64,8 @@ export default async function ProductPage({ params }: PageProps<'/productos/[slu
           <div className="animate-fade-up [animation-delay:120ms]">
             <p className="font-display text-sm font-medium uppercase tracking-[0.2em] text-brand">{product.brand}</p>
             <h1 className="mt-3 text-3xl font-medium leading-tight sm:text-[40px]">{product.name}</h1>
-            <p className="mt-5 text-lg leading-relaxed text-white/80">{product.summary}</p>
+            {/* Only TuPanel's short description: falling back to the long one would repeat it below. */}
+            {product.summary && <p className="mt-5 text-lg leading-relaxed text-white/80">{product.summary}</p>}
 
             <p className="mt-8 font-display text-3xl font-medium">
               {product.price ? (

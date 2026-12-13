@@ -114,18 +114,18 @@ export function CatalogBrowser({
     <>
       {/* Sticky search + sort + categories */}
       <div className="sticky top-0 z-20 -mx-5 mb-8 border-b border-line bg-ink/90 px-5 py-4 backdrop-blur sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center">
+        <div className="flex flex-col gap-4">
           <form
             role="search"
             action={CATALOG_PATH}
-            className="flex gap-2 lg:w-auto lg:shrink-0"
+            className="flex items-end gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               search(text);
             }}
           >
             {query.cat && <input type="hidden" name="cat" value={query.cat} />}
-            <label className="relative block min-w-0 flex-1 lg:w-80 lg:flex-none">
+            <label className="relative block min-w-0 flex-1 sm:max-w-md">
               <span className="sr-only">Buscar productos</span>
               <SearchIcon className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted" />
               <input
@@ -153,21 +153,34 @@ export function CatalogBrowser({
               )}
             </label>
             <label className="shrink-0">
-              <span className="sr-only">Ordenar por</span>
-              <select
-                name="sort"
-                value={query.sort}
-                onChange={(e) =>
-                  go(catalogHref({ ...query, sort: e.target.value as CatalogQuery['sort'], page: 1 }))
-                }
-                className="h-12 w-36 rounded-md border border-line bg-surface-2 px-3 text-sm font-normal text-white focus:border-brand focus:outline-none sm:w-auto sm:text-base"
-              >
-                {CATALOG_SORTS.map((s) => (
-                  <option key={s} value={s}>
-                    {SORT_LABELS[s]}
-                  </option>
-                ))}
-              </select>
+              <span className="mb-1 block text-xs font-normal text-muted">Ordenar por</span>
+              <span className="relative block">
+                <select
+                  name="sort"
+                  value={query.sort}
+                  onChange={(e) =>
+                    go(catalogHref({ ...query, sort: e.target.value as CatalogQuery['sort'], page: 1 }))
+                  }
+                  className="h-12 w-36 cursor-pointer appearance-none rounded-md border border-line bg-surface-2 pl-3 pr-10 text-sm font-normal text-white focus:border-brand focus:outline-none sm:w-44 sm:text-base"
+                >
+                  {CATALOG_SORTS.map((s) => (
+                    <option key={s} value={s}>
+                      {SORT_LABELS[s]}
+                    </option>
+                  ))}
+                </select>
+                {/* Own chevron: the native arrow sits against the border and can't be padded. */}
+                <svg
+                  aria-hidden
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+                >
+                  <path d="m5 8 5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </span>
             </label>
           </form>
           <nav
