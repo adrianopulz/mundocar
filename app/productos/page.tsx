@@ -6,12 +6,13 @@ import { PageHeader } from '@/components/sections/PageHeader';
 import { Container } from '@/components/ui/Container';
 import { pageMetadata, pages } from '@/data/pages';
 import { getCategories, getProducts } from '@/lib/catalog';
+import { getSiteContact } from '@/lib/cms';
 
 const page = pages.productos;
 export const metadata: Metadata = pageMetadata(page);
 
 export default async function ProductosPage() {
-  const products = await getProducts();
+  const [products, contact] = await Promise.all([getProducts(), getSiteContact()]);
   const categories = getCategories(products);
 
   return (
@@ -21,7 +22,7 @@ export default async function ProductosPage() {
         {/* The browser reads URL filters on the client; the fallback is the full,
             crawlable list in the static HTML. */}
         <Suspense fallback={<ProductList products={products} />}>
-          <ProductBrowser products={products} categories={categories} />
+          <ProductBrowser products={products} categories={categories} contact={contact} />
         </Suspense>
       </Container>
     </>

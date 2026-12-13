@@ -4,7 +4,7 @@
 
 | No TuPanel | No site |
 |---|---|
-| **Site / cliente** (dados globais) | `data/site.ts`: nome, telefone, WhatsApp, endereço, redes, horário, menu |
+| **Site / cliente** (dados globais) | `client` → `getSiteContact()` (telefone, WhatsApp, redes), com fallback em `contact` de `data/site.ts`. Nome, endereço, horário e menu continuam em `data/site.ts` |
 | **Node de página** (um por rota) | `data/pages.ts`: título, descrição, imagem e campos de SEO + a lista de seções da rota |
 | **Paragraph** (um por seção do node) | um componente em `components/sections/` (Hero, ServicesGrid, PromoBanner…) |
 | **Endpoint de produtos** (lista + detalhe) | `lib/catalog.ts`: `getProducts`, `getProduct(slug)` |
@@ -26,7 +26,7 @@ Ordem prevista no Mundo Car:
 2. demais seções da Home;
 3. páginas internas;
 4. produtos (endpoint próprio);
-5. dados globais.
+5. ~~dados globais~~ (feito: contatos via `client`).
 
 ## Padrão de busca (Server Components + `use cache`)
 
@@ -76,6 +76,18 @@ O TuPanel faz um `POST` com `{ "tags": [...], "paths": [...] }`. O `robots.ts` j
 ## Endpoint principal: `GET /api/site`
 
 > `client.phone` vem no formato local (`(975) 622211`), e `client.whatsapp` vem completo (`595975622211`). Isso é o padrão: o site monta o `+595` do telefone.
+
+### Dados globais (`client`) → `getSiteContact()`
+
+O layout chama `getSiteContact()` e passa o `contact` (tipo `SiteContact`) por props para Header, Footer, botão flutuante, carrinho e JSON-LD. As páginas fazem o mesmo para as seções com WhatsApp/telefone. Não há context: client components (menu, carrinho, catálogo) recebem `contact` como prop do server component pai. Normalização:
+
+| Campo | Vem | Vira |
+|---|---|---|
+| `phone` | `(975) 622211` (local; aceita também `0975…` ou com `595`) | `phoneDisplay` `+595 (975) 622211`, `phoneE164` `+595975622211` |
+| `whatsapp` | `595975622211` | `https://wa.me/595975622211` (`whatsappLink(contact, msg)`) |
+| `facebook`, `instagram` | URL do perfil | URL sem query (no Facebook `profile.php` mantém só o `id`). Vazio = ícone escondido e fora do `sameAs` |
+
+Cada campo vazio ou inválido cai para o valor estático em `contact` (`data/site.ts`).
 
 
 Header `X-TuPanel-Key: <API_KEY>`. Uma chamada traz o cliente e **todas as páginas** (geralmente 1–3), indexadas pelo slug:
@@ -131,7 +143,7 @@ No site, isso vira `lib/cms.ts`:
 - [ ] A página **Contacto** vem com `slug: null` e chave `""` em `pages`: falta o alias/slug no node.
 - [x] As imagens vêm como `{ "url", "alt" }`. Preencha o alt como uma frase descritiva em espanhol (o que aparece + onde), não só o nome do produto ou do carro.
 - [ ] Faltam campos de SEO no node (`seo_title`, `meta_description`); hoje eles ficam em `data/pages.ts`.
-- [ ] O `facebook` vem com `&locale=es_LA`. Dá para limpar no site, mas o ideal é salvar a URL limpa.
+- [x] O `facebook` vinha com parâmetros (`&locale=es_LA`, `&local`). O site limpa a URL (`cleanProfileUrl`).
 
 ## A confirmar
 

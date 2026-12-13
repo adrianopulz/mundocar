@@ -4,10 +4,21 @@ import { Container } from '@/components/ui/Container';
 import { WhatsappIcon } from '@/components/ui/icons';
 import { Reveal } from '@/components/ui/Reveal';
 import type { Promo } from '@/data/content';
-import { whatsappLink } from '@/data/site';
+import { whatsappLink, type SiteContact } from '@/data/site';
 import { formatGs } from '@/lib/format';
 
-export function PromoBanner({ badge, title, subtitle, price, oldPrice, validUntil, image, moreHref, buyMessage }: Promo) {
+export function PromoBanner({
+  badge,
+  title,
+  subtitle,
+  price,
+  oldPrice,
+  validUntil,
+  image,
+  moreHref,
+  buyMessage,
+  contact,
+}: Promo & { contact: SiteContact }) {
   return (
     <section className="py-12 md:py-16">
       <Container>
@@ -29,7 +40,7 @@ export function PromoBanner({ badge, title, subtitle, price, oldPrice, validUnti
               </div>
               {validUntil && <p className="mt-2 text-sm font-normal text-muted">{validUntil}</p>}
               <div className="mt-8 flex flex-wrap gap-3">
-                <Button href={whatsappLink(buyMessage)} variant="cta" external>
+                <Button href={whatsappLink(contact, buyMessage)} variant="cta" external>
                   <WhatsappIcon className="size-5" /> Comprar ahora
                 </Button>
                 <Button href={moreHref} variant="ghost">

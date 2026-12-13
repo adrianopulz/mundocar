@@ -11,6 +11,7 @@ import { CheckIcon, WhatsappIcon } from '@/components/ui/icons';
 import { buttonVariants } from '@/components/ui/Button';
 import { whatsappLink } from '@/data/site';
 import { getProduct, getProducts, getRelatedProducts } from '@/lib/catalog';
+import { getSiteContact } from '@/lib/cms';
 import { formatGs } from '@/lib/format';
 
 export async function generateStaticParams() {
@@ -35,7 +36,7 @@ export default async function ProductPage({ params }: PageProps<'/productos/[slu
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) notFound();
-  const related = await getRelatedProducts(product);
+  const [related, contact] = await Promise.all([getRelatedProducts(product), getSiteContact()]);
 
   return (
     <>
@@ -69,7 +70,7 @@ export default async function ProductPage({ params }: PageProps<'/productos/[slu
                 item={{ slug: product.slug, name: product.name, price: product.price, image: product.images[0] }}
               />
               <a
-                href={whatsappLink(`¡Hola Mundo Car! Quiero consultar por: ${product.name}`)}
+                href={whatsappLink(contact, `¡Hola Mundo Car! Quiero consultar por: ${product.name}`)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`${buttonVariants.ghost} self-start`}

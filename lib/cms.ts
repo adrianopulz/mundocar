@@ -15,7 +15,7 @@ import {
 import type { ServiceCard, ServicesSection, Work, WorksSection } from '@/data/content';
 import { getFeaturedProducts, getProducts, type ProductCardData } from '@/lib/catalog';
 import { normalize } from '@/lib/format';
-import { site } from '@/data/site';
+import { contact as staticContact, site, type SiteContact } from '@/data/site';
 
 // ---------------------------------------------------------------------------
 // Raw API types (GET /api/site)
@@ -256,4 +256,59 @@ export async function getHomeFeaturedProducts(): Promise<FeaturedProductsSection
 
   if (!products.length) return { title: data?.title || fallbackTitle, products: await getFeaturedProducts(4) };
   return { title: data?.title || fallbackTitle, products };
+}
+
+// ---------------------------------------------------------------------------
+// Global contact data (`client`)
+// ---------------------------------------------------------------------------
+
+const COUNTRY_CODE = '595';
+
+/** "(975) 622211" / "0975 622211" / "595975622211" → "595975622211". */
+function fullNumber(raw: string) {
+  const digits = raw.replace(/\D/g, '');
+  if (!digits) return undefined;
+  return digits.startsWith(COUNTRY_CODE) ? digits : COUNTRY_CODE + digits.replace(/^0+/, '');
+}
+
+/** Local "(975) 622211" → "+595 (975) 622211"; already international → as is. */
+function phoneDisplay(raw: string) {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith('+')) return trimmed;
+  if (trimmed.replace(/\D/g, '').startsWith(COUNTRY_CODE)) return `+${trimmed}`;
+  return `+${COUNTRY_CODE} ${trimmed.replace(/^0+/, '')}`;
+}
+
+/**
+ * Drops tracking/locale query params from a profile URL. Facebook pages
+ * without a username live at profile.php?id=…, so `id` is kept.
+ */
+function cleanProfileUrl(raw: string | undefined) {
+  if (!raw) return undefined;
+  try {
+    const url = new URL(raw.trim());
+    const id = url.pathname.endsWith('/profile.php') ? url.searchParams.get('id') : null;
+    url.search = id ? `?id=${id}` : '';
+    url.hash = '';
+    return url.toString();
+  } catch {
+    return undefined;
+  }
+}
+
+/** Phone, WhatsApp and social links from TuPanel `client`; each field falls back to the static one. */
+export async function getSiteContact(): Promise<SiteContact> {
+  const client = (await getCmsSite())?.client;
+  if (!client) return staticContact;
+  const phone = client.phone ? fullNumber(client.phone) : undefined;
+  const whatsapp = client.whatsapp ? fullNumber(client.whatsapp) : undefined;
+  return {
+    phoneDisplay: phone && client.phone ? phoneDisplay(client.phone) : staticContact.phoneDisplay,
+    phoneE164: phone ? `+${phone}` : staticContact.phoneE164,
+    whatsapp: whatsapp ? `https://wa.me/${whatsapp}` : staticContact.whatsapp,
+    social: {
+      facebook: cleanProfileUrl(client.facebook) ?? staticContact.social.facebook,
+      instagram: cleanProfileUrl(client.instagram) ?? staticContact.social.instagram,
+    },
+  };
 }

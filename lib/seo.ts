@@ -9,7 +9,7 @@
 // - JSON-LD only states what is visible on the page (e.g. no price in `offers`
 //   if the page shows "Consultar precio").
 import type { Metadata } from 'next';
-import { site } from '@/data/site';
+import { site, type SiteContact } from '@/data/site';
 import type { CatalogProduct } from '@/lib/catalog';
 
 export const SITE_URL = site.url;
@@ -97,8 +97,8 @@ export function buildMetadata({ path, title, description, image, imageAlt, type 
 // ---------------------------------------------------------------------------
 
 /** Site-wide graph: the business (LocalBusiness subtype) + the website. Rendered in the root layout. */
-export function siteJsonLd() {
-  const sameAs = Object.values(site.social).filter((u): u is string => Boolean(u));
+export function siteJsonLd(contact: SiteContact) {
+  const sameAs = Object.values(contact.social).filter((u): u is string => Boolean(u));
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -111,7 +111,7 @@ export function siteJsonLd() {
         logo: absoluteUrl('/logo.png'),
         image: absoluteUrl(DEFAULT_OG_IMAGE.url),
         description: DEFAULT_DESCRIPTION,
-        telephone: site.phoneE164,
+        telephone: contact.phoneE164,
         address: {
           '@type': 'PostalAddress',
           streetAddress: site.streetAddress,

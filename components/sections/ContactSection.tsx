@@ -3,9 +3,9 @@ import { Container } from '@/components/ui/Container';
 import { PhoneIcon, PinIcon, WhatsappIcon } from '@/components/ui/icons';
 import { Reveal } from '@/components/ui/Reveal';
 import { SocialLinks } from '@/components/layout/TopBar';
-import { site, whatsappLink } from '@/data/site';
+import { site, whatsappLink, type SiteContact } from '@/data/site';
 
-export function ContactSection() {
+export function ContactSection({ contact }: { contact: SiteContact }) {
   const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(site.mapsQuery)}&output=embed`;
   return (
     <section className="py-6">
@@ -18,17 +18,17 @@ export function ContactSection() {
             </li>
             <li className="flex gap-4">
               <PhoneIcon className="mt-0.5 size-6 shrink-0 text-brand" />
-              <a href={`tel:${site.phoneE164}`} className="hover:text-brand">
-                {site.phoneDisplay}
+              <a href={`tel:${contact.phoneE164}`} className="hover:text-brand">
+                {contact.phoneDisplay}
               </a>
             </li>
           </ul>
-          <Button href={whatsappLink('Hola Mundo Car! Quiero hacer una consulta.')} variant="cta" external className="self-start">
+          <Button href={whatsappLink(contact, '¡Hola Mundo Car! Quiero hacer una consulta.')} variant="cta" external className="self-start">
             <WhatsappIcon className="size-5" /> Escribinos por WhatsApp
           </Button>
           <div>
             <p className="mb-3 text-sm font-light text-muted">Seguinos</p>
-            <SocialLinks />
+            <SocialLinks contact={contact} />
           </div>
         </Reveal>
         <Reveal delay={120} className="relative min-h-[360px] overflow-hidden rounded-2xl border border-line">

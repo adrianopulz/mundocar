@@ -1,10 +1,10 @@
-import { whatsappLink } from '@/data/site';
+import { whatsappLink, type SiteContact } from '@/data/site';
 import { WhatsappIcon } from '@/components/ui/icons';
 
-export function WhatsappFloat() {
+export function WhatsappFloat({ contact }: { contact: SiteContact }) {
   return (
     <a
-      href={whatsappLink('¡Hola Mundo Car! Quiero hacer una consulta.')}
+      href={whatsappLink(contact, '¡Hola Mundo Car! Quiero hacer una consulta.')}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escribinos por WhatsApp"

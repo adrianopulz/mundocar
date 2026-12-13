@@ -26,8 +26,11 @@ Site institucional e catálogo da **Mundo Car Equipamientos** (accesorios, multi
 ## Estado atual
 
 - Etapa 1 concluída: frontend estático completo (Home, Servicios, Productos + detalhe, Contacto), carrinho local → WhatsApp, SEO base.
-- Etapa 2 (em andamento): integração com o TuPanel seção a seção via `lib/cms.ts`. Já dinâmico: Hero da Home. Webhook em `app/api/invalidate-cache`. Catálogo ainda simulado em `data/catalog-mock.ts`.
-- Pendências do cliente: Instagram, horário, preços reais, textos dos serviços, fotos originais (arquivos `audi-q5-*`/`g700-*` são recortes de baixa resolução), logo vetorial.
+- Etapa 2 (em andamento, meta: produção 100% via TuPanel): integração seção a seção via `lib/cms.ts`.
+  - Já dinâmico: contatos globais (`client` → `getSiteContact`), e na Home: Hero, Servicios más buscados, Trabajos recientes (bento), Productos destacados.
+  - Falta: banner de promoção, Visítanos, páginas Servicios/Productos/Contacto (nodes + SEO), endpoint de produtos (catálogo ainda em `data/catalog-mock.ts`), deploy de produção.
+  - Webhook em `app/api/invalidate-cache`. A cada padrão novo, atualizar `docs/` e o skill `pulzlab-new-site` (modo "atualizar").
+- Pendências do cliente: horário, preços reais, textos dos serviços, fotos originais (arquivos `audi-q5-*`/`g700-*` são recortes de baixa resolução), logo vetorial.
 
 <!-- Os blocos abaixo são mantidos pelo `next dev`: não editar à mão. -->
 

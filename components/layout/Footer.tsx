@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { cacheLife } from 'next/cache';
 import { Container } from '@/components/ui/Container';
-import { menuItems, site } from '@/data/site';
+import { menuItems, site, type SiteContact } from '@/data/site';
 import { PULZLAB_ORG } from '@/lib/seo';
 
 async function CurrentYear() {
@@ -11,7 +11,7 @@ async function CurrentYear() {
   return <>{new Date().getFullYear()}</>;
 }
 
-export function Footer() {
+export function Footer({ contact }: { contact: SiteContact }) {
   return (
     <footer className="mt-24 text-sm font-normal text-muted">
       <Container>
@@ -34,8 +34,8 @@ export function Footer() {
         <address className="text-center not-italic leading-relaxed">
           {site.address}
           <br />
-          <a href={`tel:${site.phoneE164}`} className="transition-colors hover:text-white">
-            {site.phoneDisplay}
+          <a href={`tel:${contact.phoneE164}`} className="transition-colors hover:text-white">
+            {contact.phoneDisplay}
           </a>
         </address>
         {/* Ecosystem credit: followable link (rel="noopener" only — see docs/seo.md) */}

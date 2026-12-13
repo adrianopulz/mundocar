@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { menuItems, site } from '@/data/site';
+import { menuItems, type SiteContact } from '@/data/site';
 import { PhoneIcon } from '@/components/ui/icons';
 import { SocialLinks } from './TopBar';
 
@@ -11,7 +11,7 @@ function isActive(pathname: string, href: string) {
   return href === '/' ? pathname === '/' : pathname.startsWith(href);
 }
 
-export function NavLinks() {
+export function NavLinks({ contact }: { contact: SiteContact }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -114,11 +114,11 @@ export function NavLinks() {
             }`}
             style={{ transitionDelay: open ? `${80 + menuItems.length * 60}ms` : '0ms' }}
           >
-            <a href={`tel:${site.phoneE164}`} className="flex items-center gap-2 text-lg text-white">
+            <a href={`tel:${contact.phoneE164}`} className="flex items-center gap-2 text-lg text-white">
               <PhoneIcon className="size-5 text-brand" />
-              {site.phoneDisplay}
+              {contact.phoneDisplay}
             </a>
-            <SocialLinks className="gap-6" />
+            <SocialLinks contact={contact} className="gap-6" />
           </div>
         </div>
       </div>

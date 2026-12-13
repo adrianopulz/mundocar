@@ -2,9 +2,9 @@ import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { PhoneIcon, PinIcon, WhatsappIcon } from '@/components/ui/icons';
 import { Reveal } from '@/components/ui/Reveal';
-import { site, whatsappLink } from '@/data/site';
+import { site, whatsappLink, type SiteContact } from '@/data/site';
 
-export function VisitUs() {
+export function VisitUs({ contact }: { contact: SiteContact }) {
   return (
     <section className="py-12 md:py-16">
       <Container>
@@ -18,7 +18,7 @@ export function VisitUs() {
                   Traé tu auto, te asesoramos y coordinamos la instalación el mismo día cuando hay disponibilidad.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <Button href={whatsappLink('¡Hola Mundo Car! Quiero agendar una visita al taller.')} variant="cta" external>
+                  <Button href={whatsappLink(contact, '¡Hola Mundo Car! Quiero agendar una visita al taller.')} variant="cta" external>
                     <WhatsappIcon className="size-5" /> Agendar por WhatsApp
                   </Button>
                   <Button href="/contacto" variant="ghost">
@@ -33,8 +33,8 @@ export function VisitUs() {
                 </li>
                 <li className="flex gap-4">
                   <PhoneIcon className="mt-0.5 size-6 shrink-0 text-brand" />
-                  <a href={`tel:${site.phoneE164}`} className="hover:text-brand">
-                    {site.phoneDisplay}
+                  <a href={`tel:${contact.phoneE164}`} className="hover:text-brand">
+                    {contact.phoneDisplay}
                   </a>
                 </li>
                 {site.hours && (

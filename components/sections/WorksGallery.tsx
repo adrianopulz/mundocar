@@ -4,12 +4,11 @@ import { Container } from '@/components/ui/Container';
 import { FacebookIcon } from '@/components/ui/icons';
 import { Reveal } from '@/components/ui/Reveal';
 import type { WorksSection } from '@/data/content';
-import { site } from '@/data/site';
 import { SectionTitle } from './SectionTitle';
 
 const shapeClass = { tall: 'md:row-span-2', wide: 'md:col-span-2' } as const;
 
-export function WorksGallery({ title, text, works }: WorksSection) {
+export function WorksGallery({ title, text, works, facebook }: WorksSection & { facebook: string | null }) {
   return (
     <section className="py-12 md:py-16">
       <Container>
@@ -18,9 +17,11 @@ export function WorksGallery({ title, text, works }: WorksSection) {
             <SectionTitle>{title}</SectionTitle>
             {text && <p className="mt-3 max-w-lg text-lg text-white/70">{text}</p>}
           </div>
-          <Button href={site.social.facebook} variant="ghost" external className="self-start sm:self-auto">
-            <FacebookIcon className="size-5" /> Ver más trabajos
-          </Button>
+          {facebook && (
+            <Button href={facebook} variant="ghost" external className="self-start sm:self-auto">
+              <FacebookIcon className="size-5" /> Ver más trabajos
+            </Button>
+          )}
         </div>
 
         <ul className="mt-10 grid grid-flow-dense auto-rows-[220px] grid-cols-2 gap-3 md:auto-rows-[240px] md:grid-cols-4 md:gap-4">

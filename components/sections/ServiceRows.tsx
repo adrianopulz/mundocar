@@ -3,9 +3,9 @@ import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { Reveal } from '@/components/ui/Reveal';
 import type { Service } from '@/data/content';
-import { whatsappLink } from '@/data/site';
+import { whatsappLink, type SiteContact } from '@/data/site';
 
-export function ServiceRows({ services }: { services: Service[] }) {
+export function ServiceRows({ services, contact }: { services: Service[]; contact: SiteContact }) {
   return (
     <section className="py-6">
       <Container className="flex flex-col gap-14 md:gap-24">
@@ -26,7 +26,7 @@ export function ServiceRows({ services }: { services: Service[] }) {
                 <h2 className="text-2xl font-medium text-white sm:text-3xl">{s.title}</h2>
                 <p className="mt-5 text-[17px] font-light leading-relaxed text-white/70">{s.description}</p>
                 <div className="mt-7">
-                  <Button href={whatsappLink(`Hola! Quiero consultar por: ${s.title}`)} external>
+                  <Button href={whatsappLink(contact, `¡Hola! Quiero consultar por: ${s.title}`)} external>
                     Consultar
                   </Button>
                 </div>

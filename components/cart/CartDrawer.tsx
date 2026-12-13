@@ -7,9 +7,10 @@ import { cart, cartCount, cartTotal, cartWhatsappLink, useCart } from '@/lib/car
 import { formatGs } from '@/lib/format';
 import { buttonVariants } from '@/components/ui/Button';
 import { CartIcon, CloseIcon, TrashIcon, WhatsappIcon } from '@/components/ui/icons';
+import type { SiteContact } from '@/data/site';
 import { QtyStepper } from './QtyStepper';
 
-export function CartDrawer() {
+export function CartDrawer({ contact }: { contact: SiteContact }) {
   const { items, open } = useCart();
   const count = cartCount(items);
   const total = cartTotal(items);
@@ -111,7 +112,7 @@ export function CartDrawer() {
                 <p className="text-sm font-normal text-muted">Algunos productos tienen precio a consultar.</p>
               )}
               <a
-                href={cartWhatsappLink(items)}
+                href={cartWhatsappLink(contact, items)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`${buttonVariants.cta} w-full`}

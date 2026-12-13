@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { CheckIcon, WhatsappIcon } from '@/components/ui/icons';
-import { whatsappLink } from '@/data/site';
+import { whatsappLink, type SiteContact } from '@/data/site';
 import { HeroSlides, type HeroImage } from './HeroSlides';
 
 export type HeroProps = {
@@ -31,7 +31,17 @@ const HALO = halo(2);
 // filter runs before mask, so the glow needs its own, wider ring
 const HALO_GLOW = halo(16);
 
-export function Hero({ eyebrow, titleLead, titleBrand, subtitle, cta, whatsappMessage, images, highlights }: HeroProps) {
+export function Hero({
+  eyebrow,
+  titleLead,
+  titleBrand,
+  subtitle,
+  cta,
+  whatsappMessage,
+  images,
+  highlights,
+  contact,
+}: HeroProps & { contact: SiteContact }) {
   return (
     <section className="relative overflow-hidden">
       <Container className="grid items-center gap-6 pb-12 pt-0 md:grid-cols-[1.05fr_1fr] md:pb-16 md:pt-6">
@@ -59,7 +69,7 @@ export function Hero({ eyebrow, titleLead, titleBrand, subtitle, cta, whatsappMe
           </p>
           <div className="mt-9 flex animate-fade-up flex-wrap gap-3" style={delay(380)}>
             <Button href={cta.href}>{cta.label}</Button>
-            <Button href={whatsappLink(whatsappMessage)} variant="ghost" external>
+            <Button href={whatsappLink(contact, whatsappMessage)} variant="ghost" external>
               <WhatsappIcon className="size-5" /> Consultar
             </Button>
           </div>

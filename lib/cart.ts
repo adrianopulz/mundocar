@@ -3,7 +3,7 @@
 // Local-only cart (localStorage). No checkout: it just collects products and
 // turns them into a WhatsApp message.
 import { useSyncExternalStore } from 'react';
-import { whatsappLink } from '@/data/site';
+import { whatsappLink, type SiteContact } from '@/data/site';
 import { formatGs } from './format';
 
 export type CartItem = {
@@ -109,7 +109,7 @@ export function cartTotal(items: CartItem[]) {
   return items.reduce((sum, i) => sum + (i.price ?? 0) * i.qty, 0);
 }
 
-export function cartWhatsappLink(items: CartItem[]) {
+export function cartWhatsappLink(contact: Pick<SiteContact, 'whatsapp'>, items: CartItem[]) {
   const lines = items.map(
     (i) => `• ${i.qty} × ${i.name}${i.price ? ` — ${formatGs(i.price * i.qty)}` : ' — consultar precio'}`,
   );
@@ -125,5 +125,5 @@ export function cartWhatsappLink(items: CartItem[]) {
   ]
     .filter((l, idx, arr) => !(l === '' && arr[idx - 1] === ''))
     .join('\n');
-  return whatsappLink(message);
+  return whatsappLink(contact, message);
 }

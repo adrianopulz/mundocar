@@ -25,7 +25,7 @@ components/
   seo/                JsonLd
   <domínio>/          ilhas client de uma funcionalidade (cart/, catalog/)
 data/                 conteúdo estático tipado: o "contrato" do que virá do TuPanel
-  site.ts             dados globais (nome, telefone, endereço, redes, menu)
+  site.ts             dados globais (nome, endereço, menu) + `contact` (fallback de telefone/WhatsApp/redes do TuPanel)
   pages.ts            uma entrada por página: título, descrição, imagem, campos de SEO
   content.ts          conteúdo das seções (hero, serviços, promo, galeria)
   catalog-mock.ts     catálogo simulado

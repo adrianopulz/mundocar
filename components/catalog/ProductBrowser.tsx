@@ -4,12 +4,20 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CatalogProduct } from '@/lib/catalog';
 import { normalize } from '@/lib/format';
-import { whatsappLink } from '@/data/site';
+import { whatsappLink, type SiteContact } from '@/data/site';
 import { buttonVariants } from '@/components/ui/Button';
 import { CloseIcon, SearchIcon, WhatsappIcon } from '@/components/ui/icons';
 import { ProductList } from './ProductList';
 
-export function ProductBrowser({ products, categories }: { products: CatalogProduct[]; categories: string[] }) {
+export function ProductBrowser({
+  products,
+  categories,
+  contact,
+}: {
+  products: CatalogProduct[];
+  categories: string[];
+  contact: Pick<SiteContact, 'whatsapp'>;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -123,7 +131,7 @@ export function ProductBrowser({ products, categories }: { products: CatalogProd
             Trabajamos con muchos más productos de los que están en la web. Preguntanos y te decimos si lo tenemos.
           </p>
           <a
-            href={whatsappLink(`¡Hola Mundo Car! ¿Tienen ${query.trim() || 'este producto'}?`)}
+            href={whatsappLink(contact, `¡Hola Mundo Car! ¿Tienen ${query.trim() || 'este producto'}?`)}
             target="_blank"
             rel="noopener noreferrer"
             className={buttonVariants.cta}

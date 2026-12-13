@@ -5,11 +5,13 @@ import { ServiceRows } from '@/components/sections/ServiceRows';
 import { VisitUs } from '@/components/sections/VisitUs';
 import { promo, services } from '@/data/content';
 import { pageMetadata, pages } from '@/data/pages';
+import { getSiteContact } from '@/lib/cms';
 
 const page = pages.servicios;
 export const metadata: Metadata = pageMetadata(page);
 
-export default function ServiciosPage() {
+export default async function ServiciosPage() {
+  const contact = await getSiteContact();
   return (
     <>
       <PageHeader title={page.title} description={page.description} image={page.image} breadcrumb={[{ label: page.label }]}>
@@ -28,9 +30,9 @@ export default function ServiciosPage() {
           </ul>
         </nav>
       </PageHeader>
-      <ServiceRows services={services} />
-      <PromoBanner {...promo} />
-      <VisitUs />
+      <ServiceRows services={services} contact={contact} />
+      <PromoBanner {...promo} contact={contact} />
+      <VisitUs contact={contact} />
     </>
   );
 }
