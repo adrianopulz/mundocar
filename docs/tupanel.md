@@ -75,6 +75,8 @@ O TuPanel faz um `POST` com `{ "tags": [...], "paths": [...] }`. O `robots.ts` j
 
 ## Endpoint principal: `GET /api/site`
 
+Os caminhos deste documento são relativos ao host; no código eles são montados a partir de `TUPANEL_API_URL` (que já inclui o `/api`) por `tupanelApi()` em `lib/tupanel.ts`. Nunca use `new URL('/x', base)`: ele descarta o `/api` da base.
+
 > `client.phone` vem no formato local (`(975) 622211`), e `client.whatsapp` vem completo (`595975622211`). Isso é o padrão: o site monta o `+595` do telefone.
 
 ### Dados globais (`client`) → `getSiteContact()`
@@ -147,7 +149,7 @@ Os cards mostram a imagem inteira (`object-contain` com margem) sobre o tile cla
 
 ## Endpoints de produtos → `lib/products-api.ts`
 
-Mesmo host e mesma `X-TuPanel-Key` do endpoint principal (derivados de `API_SITE_ENDPOINT`).
+Mesma base (`TUPANEL_API_URL`) e mesma `X-TuPanel-Key` do endpoint principal.
 
 | Endpoint | Traz | Notas |
 |---|---|---|
@@ -170,7 +172,7 @@ Caches, todos com a tag `products` (`'use cache'` + `cacheLife('hours')`, em `li
 - `getProducts()`: **todas** as páginas da lista (100 por vez). Só para o que precisa do conjunto inteiro: sitemap e `generateStaticParams`. Os itens têm `description: []`.
 - `getProduct(slug)`: **o detalhe**, na página do produto (descrição, características, especificações, galeria). 404 do TuPanel = página "não encontrada".
 
-Sem `API_SITE_ENDPOINT`, o catálogo simulado (`data/catalog-mock.ts`) pagina, busca (todas as palavras), filtra e ordena do mesmo jeito, em memória.
+Sem `TUPANEL_API_URL`, o catálogo simulado (`data/catalog-mock.ts`) pagina, busca (todas as palavras), filtra e ordena do mesmo jeito, em memória.
 
 Mapeamento para `CatalogProduct`:
 
@@ -188,14 +190,14 @@ Mapeamento para `CatalogProduct`:
 - Produto sem slug ou título é ignorado (aviso `[products]` no log).
 - **Produto sem imagem aparece**, com um placeholder (logo apagada no tile claro, `ProductPlaceholder`). Descartar quebraria a paginação: o `total` da API não bateria com a página. Sem foto, o `og:image` cai na imagem padrão do site e o JSON-LD sai sem `image`.
 - Produto sem descrição: `productDescription()` (`lib/seo.ts`) completa a meta description com nome, marca e categoria (110–160 caracteres).
-- **Se a lista falhar, `getProducts()` lança erro:** o build falha em vez de publicar um catálogo vazio, e o site no ar continua com a última cópia boa. Sem `API_SITE_ENDPOINT`, usa o catálogo simulado (`data/catalog-mock.ts`).
+- **Se a lista falhar, `getProducts()` lança erro:** o build falha em vez de publicar um catálogo vazio, e o site no ar continua com a última cópia boa. Sem `TUPANEL_API_URL`, usa o catálogo simulado (`data/catalog-mock.ts`).
 - `<title>` do produto: `productTitle()` em `lib/seo.ts` acrescenta marca e cidade quando o nome é curto (30–65 caracteres).
 - Webhook: ao salvar um produto, o TuPanel deve mandar `{"tags": ["products"]}` para `/api/invalidate-cache`.
 
 ## Imagens do TuPanel
 
 - Vêm do mesmo host da API, em `/sites/default/files/**`, com `?itok=` (token do image style do Drupal).
-- O `next.config.ts` libera esse host a partir do `API_SITE_ENDPOINT`, sem restringir o `search` por causa do `itok`.
+- O `next.config.ts` libera esse host a partir do `TUPANEL_API_URL`, sem restringir o `search` por causa do `itok`.
 - O host local do ddev (`*.ddev.site`) resolve para 127.0.0.1; para ele, o Next exige `images.dangerouslyAllowLocalIP`, que só fica ligado nesse caso.
 - Mudou o `next.config.ts` ou o `.env`? **Reinicie o `npm run dev`.**
 - Build apontando para o ddev: o `npm run seo:check` acusa "staging/local URLs" por causa das imagens `*.ddev.site`. É esperado; em produção, com o TuPanel publicado, o check passa.

@@ -1,14 +1,16 @@
 // TuPanel products endpoints → CatalogProduct. Only lib/catalog.ts calls this.
-//   GET /api/products/list?page=&limit=&category=&brand=&q=&sort=
+// Paths are relative to TUPANEL_API_URL (lib/tupanel.ts):
+//   GET /products/list?page=&limit=&category=&brand=&q=&sort=
 //       (max 100 per page; card fields; category/brand take slug or tid)
-//   GET /api/product?slug=<slug>           (full product; unknown slug = 404)
-//   GET /api/product-categories            ([{ tid, name, slug, count }])
-// Same host and X-TuPanel-Key as the main endpoint (API_SITE_ENDPOINT).
+//   GET /product?slug=<slug>           (full product; unknown slug = 404)
+//   GET /product-categories            ([{ tid, name, slug, count }])
+// Same X-TuPanel-Key as the main endpoint.
 // See docs/tupanel.md.
 import 'server-only';
 import type { CatalogCategory, CatalogProduct, CatalogSort } from '@/data/catalog-mock';
 import type { CmsImage } from '@/lib/cms';
 import { htmlToText } from '@/lib/format';
+import { tupanelApi } from '@/lib/tupanel';
 
 type Ref = { id: string; name?: string } | null;
 
@@ -48,9 +50,7 @@ const MAX_LIMIT = 100;
 class NotFound extends Error {}
 
 async function api<T>(path: string): Promise<T> {
-  const base = process.env.API_SITE_ENDPOINT;
-  if (!base) throw new Error('API_SITE_ENDPOINT is not set');
-  const url = new URL(path, base);
+  const url = new URL(tupanelApi(path));
   // Caching happens in lib/catalog.ts ('use cache' + tag), never in fetch.
   const res = await fetch(url, {
     headers: { 'X-TuPanel-Key': process.env.API_KEY ?? '' },
@@ -64,7 +64,7 @@ async function api<T>(path: string): Promise<T> {
 function listPath(params: Record<string, string | number | undefined>) {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') qs.set(k, String(v));
-  return `/api/products/list?${qs}`;
+  return `/products/list?${qs}`;
 }
 
 async function listAll(): Promise<ApiListItem[]> {
@@ -146,7 +146,7 @@ export async function fetchTuPanelProductsPage(query: {
 
 /** Product categories with how many published products each one has. */
 export async function fetchTuPanelCategories(): Promise<CatalogCategory[]> {
-  const terms = await api<ApiTerm[]>('/api/product-categories');
+  const terms = await api<ApiTerm[]>('/product-categories');
   return terms
     .filter((t) => t.slug && t.name)
     .map((t) => ({ id: t.tid, name: t.name, slug: t.slug, count: t.count ?? 0 }));
@@ -156,7 +156,7 @@ export async function fetchTuPanelCategories(): Promise<CatalogCategory[]> {
 export async function fetchTuPanelProduct(slug: string): Promise<CatalogProduct | undefined> {
   let p: ApiProduct;
   try {
-    p = await api<ApiProduct>(`/api/product?slug=${encodeURIComponent(slug)}`);
+    p = await api<ApiProduct>(`/product?slug=${encodeURIComponent(slug)}`);
   } catch (error) {
     if (error instanceof NotFound) return undefined;
     throw error;

@@ -28,8 +28,9 @@ data/                 conteúdo estático tipado: o "contrato" do que virá do T
   site.ts             dados globais (nome, menu, marcas) + `contact` (fallback de telefone/WhatsApp/redes/e-mail/endereço do TuPanel)
   pages.ts            uma entrada por página: título, descrição, imagem, campos de SEO
   content.ts          conteúdo das seções (hero, serviços, promo, galeria)
-  catalog-mock.ts     tipo CatalogProduct + catálogo simulado (só sem API_SITE_ENDPOINT)
+  catalog-mock.ts     tipo CatalogProduct + catálogo simulado (só sem TUPANEL_API_URL)
 lib/                  acesso a dados e helpers
+  tupanel.ts          TUPANEL_API_URL → tupanelApi(path), hasTupanel, tupanelOrigin
   cms.ts              TuPanel: getCmsSite (cacheado) + getters por seção (getHomeHero…)
   catalog.ts          getProducts/getProduct… (cache `products`)
   products-api.ts     endpoints de produtos do TuPanel → CatalogProduct

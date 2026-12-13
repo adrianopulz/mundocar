@@ -1,4 +1,4 @@
-// SIMULATED catalog — used only when API_SITE_ENDPOINT is not set (local work
+// SIMULATED catalog — used only when TUPANEL_API_URL is not set (local work
 // without TuPanel). Prices are placeholders. Packshots come from the supplier with white
 // backgrounds on purpose: the product card is designed to handle them.
 

@@ -44,11 +44,13 @@ npm install @adrianopulz/next-cms-core@latest
 
 | Variável | Uso |
 |---|---|
-| `API_SITE_ENDPOINT` | Endpoint do site no TuPanel (dados globais + páginas) |
+| `TUPANEL_API_URL` | Base da API do TuPanel, **com** `/api`: `https://<site>.tupanel.com.py/api` (local: `http://<site>.tupanel.ddev.site/api`). O código monta `/site`, `/products/list`, etc. a partir dela (`lib/tupanel.ts`) e libera o host das imagens. Vazia = conteúdo estático e catálogo simulado |
 | `API_KEY` | Chave enviada no header `X-TuPanel-Key`. Também valida o webhook `/api/invalidate-cache` |
 | `GITHUB_TOKEN` | Só no build (Vercel/CI), para instalar o pacote privado |
 
 O `.gitignore` já ignora `.env*`.
+
+> Legado: sites configurados antes usam `API_SITE_ENDPOINT=<base>/site`. Ainda funciona (o `/site` final é removido), mas `TUPANEL_API_URL` tem prioridade e é a variável a cadastrar em ambientes novos.
 
 ## 4. Comandos
 
@@ -83,7 +85,7 @@ Imagens remotas (do TuPanel) entram em `images.remotePatterns` no formato **obje
 | `dev` | *branch deploy* no netlify.app | Site completo para validar com o cliente (`noindex` automático fora do domínio de produção) |
 | `main` | (vazia de uso até o lançamento) | Recebe a `dev` no lançamento |
 
-- A `coming-soon` não usa TuPanel nem o pacote privado: o deploy dela não precisa de variáveis. A `dev` precisa de `API_SITE_ENDPOINT`, `API_KEY` (TuPanel **online**, não o ddev) e `GITHUB_TOKEN`.
+- A `coming-soon` não usa TuPanel nem o pacote privado: o deploy dela não precisa de variáveis. A `dev` precisa de `TUPANEL_API_URL`, `API_KEY` (TuPanel **online**, não o ddev) e `GITHUB_TOKEN`.
 - Search Console: verificar o domínio por **DNS (TXT)**, para a verificação sobreviver à troca de branch.
 - **Lançamento:** merge `dev` → `main`; no Netlify, *production branch* `coming-soon` → `main`; cadastrar as variáveis de produção; `npm run seo:check -- https://mundocar.com.py`; reenviar o sitemap no Search Console. As URLs continuam as mesmas (`/` não muda, o sitemap só cresce).
 - O Netlify não é adaptador verificado do Next 16 (ver `node_modules/next/dist/docs/app/getting-started/deploying.md`). Teste no deploy da `dev`: `cacheComponents`, imagens do TuPanel, webhook de invalidação e o cabeçalho `X-Robots-Tag`. Se algo falhar, a Vercel é a alternativa sem surpresas.

@@ -1,4 +1,4 @@
-// TuPanel access layer (main endpoint: client data + every page with its
+// TuPanel access layer (main endpoint GET <TUPANEL_API_URL>/site: client data + every page with its
 // paragraphs). Pages read data through the getters below and always get the
 // local contract types back (data/*), so section components don't know where
 // the data came from. See docs/tupanel.md.
@@ -19,6 +19,7 @@ import { getFeaturedProducts, type ProductCardData } from '@/lib/catalog';
 import { htmlToText, slugify } from '@/lib/format';
 import { contact as staticContact, site, type SiteContact } from '@/data/site';
 import { pages as staticPages, type PageKey, type PageMeta } from '@/data/pages';
+import { hasTupanel, tupanelApi } from '@/lib/tupanel';
 
 // ---------------------------------------------------------------------------
 // Raw API types (GET /api/site)
@@ -122,9 +123,9 @@ export async function getCmsSite(): Promise<CmsSite | null> {
   'use cache';
   cacheTag(SITE_DATA_TAG);
   cacheLife('hours');
-  if (!process.env.API_SITE_ENDPOINT) return null;
+  if (!hasTupanel()) return null;
   try {
-    return (await getSiteData({ revalidate: 0 })) as CmsSite;
+    return (await getSiteData({ endpoint: tupanelApi('/site'), revalidate: 0 })) as CmsSite;
   } catch (error) {
     console.error('[cms] TuPanel request failed, using static content:', error);
     return null;

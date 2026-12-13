@@ -1,9 +1,10 @@
 import type { NextConfig } from "next";
+import { tupanelOrigin } from "./lib/tupanel";
 
 // TuPanel images (e.g. /sites/default/files/styles/api_json/...?itok=...) are
-// served from the same host as the API. Derived from API_SITE_ENDPOINT so each
+// served from the same host as the API. Derived from TUPANEL_API_URL so each
 // environment (ddev, production) allows its own host only.
-const cmsUrl = process.env.API_SITE_ENDPOINT ? new URL(process.env.API_SITE_ENDPOINT) : null;
+const cmsUrl = tupanelOrigin();
 // ddev hosts resolve to 127.0.0.1; Next refuses to optimize local IPs unless allowed.
 const cmsIsLocal = cmsUrl?.hostname.endsWith(".ddev.site") ?? false;
 

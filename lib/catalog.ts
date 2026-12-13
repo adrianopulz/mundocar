@@ -1,5 +1,5 @@
 // Catalog access layer: TuPanel products (lib/products-api.ts) when
-// API_SITE_ENDPOINT is set, the simulated catalog otherwise. Pages and
+// TUPANEL_API_URL is set, the simulated catalog otherwise. Pages and
 // components only see CatalogProduct / CatalogCategory.
 import { cacheLife, cacheTag } from 'next/cache';
 import {
@@ -10,6 +10,7 @@ import {
 } from '@/data/catalog-mock';
 import { CATALOG_PAGE_SIZE, type CatalogQuery } from '@/lib/catalog-query';
 import { normalize, slugify } from '@/lib/format';
+import { hasTupanel } from '@/lib/tupanel';
 import {
   fetchTuPanelCategories,
   fetchTuPanelProduct,
@@ -36,7 +37,7 @@ export type CatalogPage = {
 /** Tag TuPanel sends to /api/invalidate-cache when a product changes. */
 export const PRODUCTS_TAG = 'products';
 
-const isMock = () => !process.env.API_SITE_ENDPOINT;
+const isMock = () => !hasTupanel();
 
 /**
  * Every product, walking all pages of the list endpoint. Only for things that
