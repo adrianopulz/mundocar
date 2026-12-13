@@ -7,6 +7,7 @@ import { cart, cartCount, cartTotal, cartWhatsappLink, useCart } from '@/lib/car
 import { formatGs } from '@/lib/format';
 import { buttonVariants } from '@/components/ui/Button';
 import { CartIcon, CloseIcon, TrashIcon, WhatsappIcon } from '@/components/ui/icons';
+import { ProductPlaceholder } from '@/components/catalog/ProductPlaceholder';
 import type { SiteContact } from '@/data/site';
 import { QtyStepper } from './QtyStepper';
 
@@ -73,7 +74,11 @@ export function CartDrawer({ contact }: { contact: SiteContact }) {
               {items.map((i) => (
                 <li key={i.slug} className="flex gap-4 py-5">
                   <div className="relative size-20 shrink-0 overflow-hidden rounded-md bg-tile">
-                    <Image src={i.image} alt="" fill sizes="80px" className="object-cover mix-blend-multiply" />
+                    {i.image ? (
+                      <Image src={i.image} alt="" fill sizes="80px" className="object-cover mix-blend-multiply" />
+                    ) : (
+                      <ProductPlaceholder className="w-3/5" />
+                    )}
                   </div>
                   <div className="flex min-w-0 flex-1 flex-col gap-2">
                     <Link

@@ -9,7 +9,13 @@ Este é o padrão consolidado nos sites pulzlab e sifenfacil e aplicado aqui. To
 - `app/sitemap.ts`: só URLs canônicas finais (https, domínio de produção).
   - Use `lastModified` **fixo** ou a data real de alteração do CMS, nunca `new Date()`; senão o Google ignora o `lastmod`.
   - Com `cacheComponents`, use `'use cache'` + `cacheLife`.
-- Conteúdo principal (H1, textos, produtos, FAQ) presente **no HTML inicial**, sem depender de JS. Filtros client-side usam um fallback com a lista completa.
+- Conteúdo principal (H1, textos, produtos, FAQ) presente **no HTML inicial**, sem depender de JS.
+
+**Listagens paginadas (catálogo)**
+- Páginas e filtros são URLs com links `<a href>` de verdade, renderizados no servidor.
+- Indexáveis, com canonical para elas mesmas: a lista (`/productos`), suas páginas (`?page=2`) e as categorias (`?cat=<slug>`, que entram no sitemap, com title e description próprios em `catalogSeo`, `data/pages.ts`).
+- `noindex, follow` com canonical na lista sem filtro: busca (`?q=`), ordenação (`?sort=`), categoria inexistente e página além da última. O Google segue os links para os produtos, mas não indexa resultados de busca.
+- `buildMetadata({ …, noindex: true })` gera o `robots`.
 
 **Ambientes de teste fora do Google**
 - `next.config.ts` manda `X-Robots-Tag: noindex, nofollow` em qualquer host que não seja o domínio de produção (`PRODUCTION_HOST`, com e sem `www`): deploys de branch no netlify.app, previews e localhost. É por host, não por variável, então não tem como esquecer ligado no lançamento.

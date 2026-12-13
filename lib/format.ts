@@ -8,6 +8,11 @@ export function normalize(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
+/** "Iluminación LED" → "iluminacion-led" */
+export function slugify(text: string): string {
+  return normalize(text).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
 /** 1750 → "US$ 1.750"; 199.9 → "US$ 199,90" (Paraguay separators). */
 export function formatUsd(value: number): string {
   const [int, dec] = value.toFixed(2).split('.');

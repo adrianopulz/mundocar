@@ -141,13 +141,26 @@ Mesmo host e mesma `X-TuPanel-Key` do endpoint principal (derivados de `API_SITE
 
 | Endpoint | Traz | Notas |
 |---|---|---|
-| `GET /api/products/list?page=&limit=` | `id`, `title`, `slug`, `category {id, name}`, `brand {id, name}`, `price`, `is_dolar`, `out_of_stock`, `short_description`, `changed`, `image {url, alt}` | `meta {page, limit, total}`; `limit` máx. 100. Filtros `category=<tid>`, `brand=<tid>`, `q=` |
+| `GET /api/products/list` | `id`, `title`, `slug`, `category {id, name}`, `brand {id, name}`, `price`, `is_dolar`, `out_of_stock`, `short_description`, `changed`, `image {url, alt}` | `meta {page, limit, total}`. Parâmetros abaixo |
 | `GET /api/product?slug=<slug>` | o mesmo + `description` (HTML), `key_features[]`, `specifications[] {title, text}`, `images[] {url, alt}`, `sku`, `components[]` | Slug inexistente = 404 |
-| `GET /api/product-categories`, `/api/product-brands` | `[{tid, name}]` | Não usados: as categorias saem dos próprios produtos |
+| `GET /api/product-categories`, `/api/product-brands` | `[{tid, name, slug, count}]` | `count` = produtos publicados do domínio (atualiza ao salvar um produto). Categorias com `count: 0` vêm na lista; o site as esconde |
 
-Dois caches, os dois com a tag `products` (`'use cache'` + `cacheLife('hours')`, em `lib/catalog.ts`):
-- `getProducts()` usa **só a lista** (todas as páginas): catálogo, cards, relacionados, sitemap e `generateStaticParams`. Os itens têm `description: []`.
-- `getProduct(slug)` usa **o detalhe**: a página do produto (descrição, características, especificações, galeria). 404 do TuPanel = página "não encontrada".
+Parâmetros da lista:
+
+| Parâmetro | Valores | Comportamento |
+|---|---|---|
+| `page`, `limit` | `page` ≥ 1; `limit` até 100 | Valor inválido em `page` vira 1. **Sem `limit` a API devolve 1 item**: o site sempre manda |
+| `q` | texto | Procura em título, SKU, marca, descrição curta e descrição. Sem diferenciar maiúsculas nem acentos. Com várias palavras, o produto precisa ter **todas** ("kojima barra" acha as barras Kojima) |
+| `category`, `brand` | slug ou tid | Slug inexistente = lista vazia |
+| `sort` | `name` (padrão), `newest`, `price_asc`, `price_desc` | Valor inválido vira `name`. Sem preço vai para o fim nas duas direções de preço. Desempate fixo por título e id: a paginação não repete nem pula itens |
+
+Caches, todos com a tag `products` (`'use cache'` + `cacheLife('hours')`, em `lib/catalog.ts`):
+- `getProductsPage({ page, cat, q, sort })`: **uma página** da lista (20 itens, `CATALOG_PAGE_SIZE`), com busca, categoria e ordem resolvidas no TuPanel. Uma entrada de cache por combinação. Usada por `/productos`, relacionados (`category` = slug do produto, `limit` 5) e destaques de reserva.
+- `getCategories()`: `/api/product-categories` sem as de `count: 0`, de A a Z. Chips do catálogo, sitemap e link de categoria no breadcrumb do produto (as referências `category {id, name}` não trazem slug; o site cruza pelo id).
+- `getProducts()`: **todas** as páginas da lista (100 por vez). Só para o que precisa do conjunto inteiro: sitemap e `generateStaticParams`. Os itens têm `description: []`.
+- `getProduct(slug)`: **o detalhe**, na página do produto (descrição, características, especificações, galeria). 404 do TuPanel = página "não encontrada".
+
+Sem `API_SITE_ENDPOINT`, o catálogo simulado (`data/catalog-mock.ts`) pagina, busca (todas as palavras), filtra e ordena do mesmo jeito, em memória.
 
 Mapeamento para `CatalogProduct`:
 
@@ -162,7 +175,9 @@ Mapeamento para `CatalogProduct`:
 | `image` / `images[]` (`{url, alt}`) | `images`, `imageAlt` (alt da imagem principal; vazio = nome do produto) |
 | `description` (HTML), `key_features`, `specifications` | `description[]` (um texto por `<p>`), `features`, `specs {label, value}` |
 
-- Produto sem slug, título ou imagem é ignorado (aviso `[products]` no log).
+- Produto sem slug ou título é ignorado (aviso `[products]` no log).
+- **Produto sem imagem aparece**, com um placeholder (logo apagada no tile claro, `ProductPlaceholder`). Descartar quebraria a paginação: o `total` da API não bateria com a página. Sem foto, o `og:image` cai na imagem padrão do site e o JSON-LD sai sem `image`.
+- Produto sem descrição: `productDescription()` (`lib/seo.ts`) completa a meta description com nome, marca e categoria (110–160 caracteres).
 - **Se a lista falhar, `getProducts()` lança erro:** o build falha em vez de publicar um catálogo vazio, e o site no ar continua com a última cópia boa. Sem `API_SITE_ENDPOINT`, usa o catálogo simulado (`data/catalog-mock.ts`).
 - `<title>` do produto: `productTitle()` em `lib/seo.ts` acrescenta marca e cidade quando o nome é curto (30–65 caracteres).
 - Webhook: ao salvar um produto, o TuPanel deve mandar `{"tags": ["products"]}` para `/api/invalidate-cache`.
@@ -181,7 +196,11 @@ Mapeamento para `CatalogProduct`:
 - [x] Slug inexistente responde 404. (`?id=` ainda responde 400, mas o site usa só `slug`.)
 - [x] `changed` nos produtos → `lastmod` do sitemap.
 - [x] Imagens com alt.
-- [ ] Dados: categoria "Iluminacion LED" sem acento; alt "R4 Kokima"; alt do Blend diz "500ml" (o produto é 240ml). ~~Tryon com marca Kojima~~ corrigido.
+- [x] Busca `q` ampliada (SKU, marca, descrição curta; todas as palavras), `slug`/`count` em categorias e marcas, filtro por slug, `sort`.
+- [x] `page=0`, `page=-1` e `page=abc` davam 500 com o erro de SQL na resposta: corrigido.
+- [ ] Sem `limit` (ou `limit=0`/inválido) a lista devolve 1 item; o padrão deveria ser 20. O site sempre manda `limit`, então não afeta.
+- [ ] Sugestão: `slug` nas referências `category`/`brand` dos produtos (hoje o site cruza pelo id).
+- [ ] Dados: categoria "Iluminacion" sem acento; alt "R4 Kokima"; alt do Blend diz "500ml" (o produto é 240ml); `subwoofer-kojima-sb3` com marca Sparco; `mtx-tx265s…` (alto-falantes) em Interior; `kit-regimiento-8` sem categoria; `barra-spot-cuadrado` e `sparco-cubre-auto-tri-capa-xl` sem marca; "TECHNOGOLY" no título/slug do foco MH. 29 de 33 produtos sem imagem.
 
 - [ ] A página **Contacto** vem com `slug: null` e chave `""` em `pages`: falta o alias/slug no node.
 - [x] As imagens vêm como `{ "url", "alt" }`. Preencha o alt como uma frase descritiva em espanhol (o que aparece + onde), não só o nome do produto ou do carro.

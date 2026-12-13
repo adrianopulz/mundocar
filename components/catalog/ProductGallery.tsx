@@ -2,12 +2,14 @@
 
 import Image from 'next/image';
 import { useState } from 'react';
+import { ProductPlaceholder } from './ProductPlaceholder';
 
 export function ProductGallery({ images, alt }: { images: string[]; alt: string }) {
   const [active, setActive] = useState(0);
   return (
     <div className="flex flex-col gap-4">
       <div className="relative aspect-square overflow-hidden rounded-2xl bg-tile">
+        {!images.length && <ProductPlaceholder className="w-1/3" />}
         {images.map((src, i) => (
           <Image
             key={src}

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { buildMetadata, metaDescription, productJsonLd, productTitle } from '@/lib/seo';
+import { buildMetadata, productDescription, productJsonLd, productTitle } from '@/lib/seo';
 import { AddToCart } from '@/components/cart/AddToCart';
 import { ProductGallery } from '@/components/catalog/ProductGallery';
 import { ProductCard } from '@/components/sections/ProductCard';
@@ -11,6 +11,7 @@ import { CheckIcon, WhatsappIcon } from '@/components/ui/icons';
 import { buttonVariants } from '@/components/ui/Button';
 import { whatsappLink } from '@/data/site';
 import { getProduct, getProducts, getRelatedProducts } from '@/lib/catalog';
+import { catalogHref } from '@/lib/catalog-query';
 import { getSiteContact } from '@/lib/cms';
 import { formatPrice } from '@/lib/format';
 
@@ -26,9 +27,10 @@ export async function generateMetadata({ params }: PageProps<'/productos/[slug]'
   return buildMetadata({
     path: `/productos/${product.slug}`,
     title: productTitle(product.name, product.brand),
-    description: metaDescription([product.summary, ...product.description]),
+    description: productDescription(product),
+    // No photo: buildMetadata falls back to the site image and its own alt.
     image: product.images[0],
-    imageAlt: product.imageAlt || product.name,
+    imageAlt: product.images[0] ? product.imageAlt || product.name : undefined,
   });
 }
 
@@ -46,7 +48,10 @@ export default async function ProductPage({ params }: PageProps<'/productos/[slu
           className="mb-8"
           items={[
             { label: 'Productos', href: '/productos' },
-            { label: product.category, href: `/productos?cat=${encodeURIComponent(product.category)}` },
+            {
+              label: product.category,
+              href: product.categorySlug ? catalogHref({ cat: product.categorySlug }) : catalogHref({}),
+            },
             { label: product.name },
           ]}
         />

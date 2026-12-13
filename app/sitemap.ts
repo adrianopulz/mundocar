@@ -1,7 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { cacheLife } from 'next/cache';
 import { pages } from '@/data/pages';
-import { getProducts } from '@/lib/catalog';
+import { getCategories, getProducts } from '@/lib/catalog';
+import { catalogHref } from '@/lib/catalog-query';
 import { absoluteUrl } from '@/lib/seo';
 
 // Fixed date for static pages: a `new Date()` here would change on every build
@@ -13,7 +14,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   'use cache';
   cacheLife('hours');
 
-  const products = await getProducts();
+  const [products, categories] = await Promise.all([getProducts(), getCategories()]);
 
   return [
     ...Object.values(pages).map((p) => ({
@@ -21,6 +22,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: STATIC_LAST_MODIFIED,
       changeFrequency: 'monthly' as const,
       priority: p.path === '/' ? 1 : 0.8,
+    })),
+    // Category listings are indexable landing pages (/productos?cat=…).
+    ...categories.map((c) => ({
+      url: absoluteUrl(catalogHref({ cat: c.slug })),
+      lastModified: STATIC_LAST_MODIFIED,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
     })),
     ...products.map((p) => ({
       url: absoluteUrl(`/productos/${p.slug}`),

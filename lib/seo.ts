@@ -64,9 +64,19 @@ type BuildMetadataOptions = {
   image?: string;
   imageAlt?: string;
   type?: 'website' | 'article';
+  /** Keep out of the index but let crawlers follow the links (search results, sorted lists). */
+  noindex?: boolean;
 };
 
-export function buildMetadata({ path, title, description, image, imageAlt, type = 'website' }: BuildMetadataOptions): Metadata {
+export function buildMetadata({
+  path,
+  title,
+  description,
+  image,
+  imageAlt,
+  type = 'website',
+  noindex = false,
+}: BuildMetadataOptions): Metadata {
   const images = image
     ? [{ url: image, alt: imageAlt ?? title }]
     : [{ ...DEFAULT_OG_IMAGE, alt: imageAlt ?? DEFAULT_OG_IMAGE.alt }];
@@ -89,6 +99,7 @@ export function buildMetadata({ path, title, description, image, imageAlt, type 
       description,
       images: images.map((i) => i.url),
     },
+    ...(noindex ? { robots: { index: false, follow: true } } : {}),
   };
 }
 
@@ -163,9 +174,9 @@ export function productJsonLd(product: CatalogProduct) {
     '@type': 'Product',
     '@id': `${url}#product`,
     name: product.name,
-    description: product.summary,
-    image: product.images.map(absoluteUrl),
-    brand: { '@type': 'Brand', name: product.brand },
+    ...(product.summary ? { description: product.summary } : {}),
+    ...(product.images.length ? { image: product.images.map(absoluteUrl) } : {}),
+    ...(product.brand ? { brand: { '@type': 'Brand', name: product.brand } } : {}),
     category: product.category,
     url,
     ...(product.price
@@ -198,4 +209,17 @@ export function productTitle(name: string, brand?: string) {
   if (fit) return fit;
   if (candidates[0].length > 65) return `${name.slice(0, 65 - suffix.length - 1).trimEnd()}…${suffix}`;
   return candidates[candidates.length - 1];
+}
+
+/**
+ * Product meta description within 110–160 chars. TuPanel products may have no
+ * text at all, so a short or missing description is completed with a line
+ * built from name, brand and category.
+ */
+export function productDescription(product: Pick<CatalogProduct, 'name' | 'brand' | 'category' | 'summary' | 'description'>) {
+  const text = metaDescription([product.summary, ...product.description]);
+  if (text.length >= 110) return text;
+  const brand = product.brand && !product.name.toLowerCase().includes(product.brand.toLowerCase()) ? ` de ${product.brand}` : '';
+  const filler = `${product.name}${brand} en ${site.name}, Encarnación. Armá tu pedido con este y otros productos de ${product.category.toLowerCase()} y envialo por WhatsApp.`;
+  return metaDescription([text, filler]);
 }

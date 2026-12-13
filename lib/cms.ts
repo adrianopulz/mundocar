@@ -205,11 +205,12 @@ export type FeaturedProductsSection = { title: string; products: ProductCardData
 
 /** TuPanel product reference → product card. Without title, slug or image it is skipped. */
 function toProductCard(p: CmsProductSummary): ProductCardData | null {
-  if (!p.title || !p.slug || !p.image) {
-    console.warn(`[cms] Producto ${p.id} sin título, slug o imagen: se omite`);
+  if (!p.title || !p.slug) {
+    console.warn(`[cms] Producto ${p.id} sin título o slug: se omite`);
     return null;
   }
-  const image = typeof p.image === 'string' ? { url: p.image } : p.image;
+  // No image is fine: the card shows a placeholder.
+  const image = typeof p.image === 'string' ? { url: p.image, alt: undefined } : p.image;
   const price = p.price ? Number(p.price) : NaN;
   return {
     slug: p.slug,
@@ -217,8 +218,8 @@ function toProductCard(p: CmsProductSummary): ProductCardData | null {
     brand: p.brand?.name ?? '',
     price: price > 0 ? price : undefined,
     currency: p.is_dolar ? 'USD' : 'PYG',
-    images: [image.url],
-    imageAlt: image.alt || undefined,
+    images: image?.url ? [image.url] : [],
+    imageAlt: image?.alt || undefined,
   };
 }
 

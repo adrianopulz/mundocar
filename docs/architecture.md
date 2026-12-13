@@ -74,6 +74,7 @@ scripts/              seo-check.mjs
 
 - **Carrinho local** (`lib/cart.ts`): `useSyncExternalStore` + `localStorage` (`mundocar:cart:v1`). Não há checkout: o pedido vira uma mensagem de WhatsApp (`cartWhatsappLink`).
 - **Catálogo:**
-  - `/productos` tem busca por nome e filtro por categoria, sincronizados na URL (`?q=`, `?cat=`);
+  - `/productos` pagina no servidor: a URL é o estado (`?cat=<slug>&q=&sort=&page=`, `lib/catalog-query.ts`) e cada combinação busca só a página pedida no TuPanel (20 itens). O cabeçalho é estático; a lista fica em `<Suspense>` e é renderizada por requisição, no HTML;
+  - `CatalogBrowser` (client): busca em `<form>` GET de verdade (funciona sem JS), disparada 400 ms depois da última tecla ou no Enter, a partir de 2 letras; chips de categoria e páginas são `<a href>` rastreáveis; navegação com `router.push` dentro de `useTransition` (a lista atual fica apagada enquanto a nova carrega; Voltar retorna à busca anterior);
   - `/productos/[slug]` é o detalhe, com galeria, especificações e produtos relacionados.
 - **WhatsApp:** `whatsappLink(mensagem)` em `data/site.ts`; botão flutuante em `WhatsappFloat`.

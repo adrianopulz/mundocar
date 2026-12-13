@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { QuickAdd } from '@/components/cart/AddToCart';
+import { ProductPlaceholder } from '@/components/catalog/ProductPlaceholder';
 import type { ProductCardData } from '@/lib/catalog';
 import { formatPrice } from '@/lib/format';
 
@@ -18,14 +19,18 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
         className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
       >
         <div className="relative aspect-square overflow-hidden rounded-lg bg-tile">
-          <Image
-            src={image}
-            alt={product.imageAlt || product.name}
-            fill
-            loading={priority ? 'eager' : 'lazy'}
-            sizes="(min-width: 1024px) 280px, (min-width: 640px) 30vw, 45vw"
-            className="object-contain p-[8%] mix-blend-multiply transition duration-700 group-hover:scale-105"
-          />
+          {image ? (
+            <Image
+              src={image}
+              alt={product.imageAlt || product.name}
+              fill
+              loading={priority ? 'eager' : 'lazy'}
+              sizes="(min-width: 1024px) 280px, (min-width: 640px) 30vw, 45vw"
+              className="object-contain p-[8%] mix-blend-multiply transition duration-700 group-hover:scale-105"
+            />
+          ) : (
+            <ProductPlaceholder />
+          )}
         </div>
         <p className="mt-4 font-display text-xs font-medium uppercase tracking-[0.15em] text-muted">{product.brand}</p>
         <h3 className="mt-1 font-sans text-[16px] font-normal leading-snug text-white transition-colors group-hover:text-brand">

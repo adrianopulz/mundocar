@@ -10,7 +10,8 @@ export type CartItem = {
   slug: string;
   name: string;
   price?: number;
-  image: string;
+  /** Missing when the product has no photo. */
+  image?: string;
   qty: number;
 };
 

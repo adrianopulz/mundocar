@@ -1,10 +1,12 @@
 // TuPanel products endpoints → CatalogProduct. Only lib/catalog.ts calls this.
-//   GET /api/products/list?page=&limit=   (max 100 per page; card fields)
+//   GET /api/products/list?page=&limit=&category=&brand=&q=&sort=
+//       (max 100 per page; card fields; category/brand take slug or tid)
 //   GET /api/product?slug=<slug>           (full product; unknown slug = 404)
+//   GET /api/product-categories            ([{ tid, name, slug, count }])
 // Same host and X-TuPanel-Key as the main endpoint (API_SITE_ENDPOINT).
 // See docs/tupanel.md.
 import 'server-only';
-import type { CatalogProduct } from '@/data/catalog-mock';
+import type { CatalogCategory, CatalogProduct, CatalogSort } from '@/data/catalog-mock';
 import type { CmsImage } from '@/lib/cms';
 import { htmlToText } from '@/lib/format';
 
@@ -38,7 +40,10 @@ type ApiProduct = ApiProductBase & {
   specifications?: { title?: string; text?: string | null }[] | null;
 };
 
-const PAGE_SIZE = 100;
+type ApiTerm = { tid: string; name: string; slug: string; count?: number };
+
+/** Largest page the list endpoint serves. */
+const MAX_LIMIT = 100;
 
 class NotFound extends Error {}
 
@@ -56,10 +61,16 @@ async function api<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+function listPath(params: Record<string, string | number | undefined>) {
+  const qs = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') qs.set(k, String(v));
+  return `/api/products/list?${qs}`;
+}
+
 async function listAll(): Promise<ApiListItem[]> {
   const items: ApiListItem[] = [];
   for (let page = 1; ; page++) {
-    const data = await api<ApiList>(`/api/products/list?page=${page}&limit=${PAGE_SIZE}`);
+    const data = await api<ApiList>(listPath({ page, limit: MAX_LIMIT }));
     items.push(...data.items);
     if (!data.items.length || items.length >= data.meta.total) return items;
   }
@@ -76,11 +87,15 @@ function paragraphs(html: string | null | undefined): string[] {
     .filter((t): t is string => Boolean(t));
 }
 
-/** Fields both endpoints have. Without title, slug or image the product is skipped. */
+/**
+ * Fields both endpoints have. Without title or slug the product is skipped;
+ * without image it stays (the card shows a placeholder), so a page of the API
+ * always matches a page on the site.
+ */
 function base(p: ApiProductBase, images: CmsImage[]): CatalogProduct | null {
-  const imgs = images.map(asImage);
-  if (!p.slug || !p.title || !imgs.length) {
-    console.warn(`[products] Producto ${p.id} sin slug, título o imagen: se omite`);
+  const imgs = images.map(asImage).filter((i) => i.url);
+  if (!p.slug || !p.title) {
+    console.warn(`[products] Producto ${p.id} sin slug o título: se omite`);
     return null;
   }
   const price = p.price ? Number(p.price) : NaN;
@@ -89,21 +104,52 @@ function base(p: ApiProductBase, images: CmsImage[]): CatalogProduct | null {
     name: p.title,
     brand: p.brand?.name ?? '',
     category: p.category?.name ?? 'Otros',
+    categoryId: p.category?.id,
     price: price > 0 ? price : undefined,
     currency: p.is_dolar ? 'USD' : 'PYG',
     outOfStock: Boolean(p.out_of_stock),
     summary: htmlToText(p.short_description) ?? '',
     description: [],
     images: imgs.map((i) => i.url),
-    imageAlt: imgs[0].alt || undefined,
+    imageAlt: imgs[0]?.alt || undefined,
     updatedAt: p.changed || undefined,
   };
 }
 
-/** All products, from the list endpoint only (enough for cards, catalog, sitemap). */
+const fromList = (items: ApiListItem[]) =>
+  items.map((i) => base(i, i.image ? [i.image] : [])).filter((p): p is CatalogProduct => p !== null);
+
+/** All products, from the list endpoint only (sitemap, generateStaticParams). */
 export async function fetchTuPanelProducts(): Promise<CatalogProduct[]> {
-  const items = await listAll();
-  return items.map((i) => base(i, i.image ? [i.image] : [])).filter((p): p is CatalogProduct => p !== null);
+  return fromList(await listAll());
+}
+
+/** One page of the list; search, category and order are resolved by TuPanel. */
+export async function fetchTuPanelProductsPage(query: {
+  page: number;
+  limit: number;
+  category?: string;
+  q?: string;
+  sort?: CatalogSort;
+}): Promise<{ products: CatalogProduct[]; total: number }> {
+  const data = await api<ApiList>(
+    listPath({
+      page: query.page,
+      limit: Math.min(query.limit, MAX_LIMIT),
+      category: query.category,
+      q: query.q,
+      sort: query.sort,
+    }),
+  );
+  return { products: fromList(data.items), total: data.meta.total };
+}
+
+/** Product categories with how many published products each one has. */
+export async function fetchTuPanelCategories(): Promise<CatalogCategory[]> {
+  const terms = await api<ApiTerm[]>('/api/product-categories');
+  return terms
+    .filter((t) => t.slug && t.name)
+    .map((t) => ({ id: t.tid, name: t.name, slug: t.slug, count: t.count ?? 0 }));
 }
 
 /** One full product; undefined when TuPanel answers 404. */

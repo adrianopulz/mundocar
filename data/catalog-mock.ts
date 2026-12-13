@@ -9,6 +9,10 @@ export type CatalogProduct = {
   name: string;
   brand: string;
   category: string;
+  /** TuPanel category tid (list filter accepts it). */
+  categoryId?: string;
+  /** Category slug for links (`/productos?cat=<slug>`); set by getProduct. */
+  categorySlug?: string;
   /** Omit to show "Consultar precio". */
   price?: number;
   /** Default 'PYG'. TuPanel `is_dolar` → 'USD'. */
@@ -20,6 +24,7 @@ export type CatalogProduct = {
   description: string[];
   features?: string[];
   specs?: { label: string; value: string }[];
+  /** Can be empty: cards and gallery show a placeholder. */
   images: string[];
   /** Alt of the main image; falls back to the product name. */
   imageAlt?: string;
@@ -27,6 +32,12 @@ export type CatalogProduct = {
   updatedAt?: string;
   featured?: boolean;
 };
+
+export type CatalogCategory = { id: string; name: string; slug: string; count: number };
+
+/** TuPanel `sort` values; 'name' is the default. Products without price go last. */
+export const CATALOG_SORTS = ['name', 'newest', 'price_asc', 'price_desc'] as const;
+export type CatalogSort = (typeof CATALOG_SORTS)[number];
 
 export const catalogMock: CatalogProduct[] = [
   {
