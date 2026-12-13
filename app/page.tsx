@@ -82,8 +82,9 @@ export default function ComingSoon() {
             precios y armar tu pedido con toda comodidad, desde donde estés.
           </p>
           <p>
-            Acá vas a encontrar productos de estética automotriz, multimedia y accesorios. En nuestro taller realizamos
-            instalación de multimedia, faros y barras LED, restauración de faros, polarizado, pulido y mucho más.
+            Acá vas a encontrar productos de estética automotriz, multimedias y accesorios. En nuestro taller realizamos
+            instalación de multimedia, polarizados y barras LED, y contamos con restauración de faros, pulido,
+            protección cerámica y mucho más.
           </p>
           <p className="text-white">Mientras tanto, escribinos por WhatsApp o visitanos en Encarnación.</p>
         </div>
