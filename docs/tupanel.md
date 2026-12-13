@@ -119,7 +119,6 @@ No site, isso vira `lib/cms.ts`:
 - `getCmsSite()`: a chamada cacheada, com tag `site-data`;
 - os tipos `CmsSite` / `CmsPage` / `CmsComponent`;
 - um getter por seção (`getHomeHero()`, `getHomeFeaturedServices()`, …), que devolve o tipo local já mesclado com o estático;
-- `parseGs()`: preço digitado como texto (`"<p>Gs. 95.000</p>"`) → número;
 - `htmlToText()`: textos de rich text do TuPanel (`"<p>…</p>\n"`) usados como linha curta viram texto puro;
 - `findComponent(page, type, variation?)`: uma página pode ter vários paragraphs do mesmo tipo (ex.: vários `cards`), e o `variation` separa um do outro.
 
@@ -128,9 +127,15 @@ No site, isso vira `lib/cms.ts`:
 | Hero da Home | `hero` | `title` (se terminar com o nome do site, o nome ganha destaque), `subtitle`, `link`, `images` (várias imagens se alternam com fade a cada 5,5s) | eyebrow, mensagem do WhatsApp, destaques |
 | Servicios más buscados (Home) | `cards`, `variation: featured_services` | `title`, `text` (opcional, abaixo do título), `cards[].title`, `cards[].link.url`, `cards[].image`. Card sem título, link ou imagem é ignorado | botão "Más servicios" |
 | Trabajos recientes (Home) | `cards`, `variation: bento` | `title`, `text` (HTML vira texto puro), `cards[].title` (nome grande), `cards[].subtitle` (etiqueta verde acima), `cards[].image` (`url` + `alt`). O formato vem da **posição**: 1º alto, 2º largo, 3º alto, 4º e 5º normais (ordem do grid 4×2). Para mudar o formato, reordene no TuPanel | botão "Ver más trabajos" (Facebook) |
-| Productos destacados (Home) | `cards`, `variation: featured_products` (escolhidos à mão, não vêm do endpoint de produtos) | `title`, `cards[].title` (nome), `cards[].subtitle` (marca), `cards[].text` (preço, ex. `Gs. 95.000`; sem número = "Consultar precio"), `cards[].image`. A página do produto sai de `cards[].link.url` (`/productos/<slug>`) ou, sem link, do produto do catálogo com o mesmo nome. Card sem produto correspondente é ignorado (aviso `[cms]` no log). Nenhum card válido = destacados do catálogo | botões "Ver todos" |
+| Productos destacados (Home) | `featured_products` (referências a produtos do TuPanel, escolhidos à mão) | `title` (vazio = "Productos destacados"), `products[]`: `title`, `slug` (→ `/productos/<slug>`), `image {url, alt}`, `brand.name`, `price` (string decimal, `"1750000.00"`), `is_dolar` (preço em US$). Produto sem título, slug ou imagem é ignorado (aviso `[cms]`). Nenhum válido = destacados do catálogo. A página de detalhe depende do endpoint de produtos | botões "Ver todos" |
 
-### Imagens do TuPanel
+#### Produtos referenciados em paragraphs (`CmsProductSummary`)
+
+Paragraphs que apontam para produtos (hoje `featured_products`) mandam um resumo de cada um: `id`, `title`, `slug`, `image {url, alt}`, `brand {id, name}`, `price` (string decimal) e `is_dolar`. Em `lib/cms.ts`, `toProductCard()` converte para `ProductCardData` (o mesmo tipo dos cards do catálogo). `is_dolar: true` vira `currency: 'USD'` e o card mostra `US$ 1.750` (`formatPrice`). O carrinho soma em guaraníes, então um item em dólar vai como "consultar precio" na mensagem do WhatsApp.
+
+Os cards mostram a imagem inteira (`object-contain` com margem) sobre o tile claro, porque as fotos do TuPanel podem ter qualquer proporção.
+
+## Imagens do TuPanel
 
 - Vêm do mesmo host da API, em `/sites/default/files/**`, com `?itok=` (token do image style do Drupal).
 - O `next.config.ts` libera esse host a partir do `API_SITE_ENDPOINT`, sem restringir o `search` por causa do `itok`.

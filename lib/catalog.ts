@@ -2,6 +2,7 @@
 // products API is ready, only the bodies of these functions change.
 import { cacheLife } from 'next/cache';
 import { catalogMock, type CatalogProduct } from '@/data/catalog-mock';
+import type { Currency } from '@/lib/format';
 
 export type { CatalogProduct };
 
@@ -9,6 +10,8 @@ export type { CatalogProduct };
 export type ProductCardData = Pick<CatalogProduct, 'slug' | 'name' | 'brand' | 'price' | 'images'> & {
   /** Falls back to the product name. */
   imageAlt?: string;
+  /** Default 'PYG'. TuPanel products can be priced in dollars (`is_dolar`). */
+  currency?: Currency;
 };
 
 export async function getProducts(): Promise<CatalogProduct[]> {

@@ -7,3 +7,16 @@ export function formatGs(value: number): string {
 export function normalize(text: string): string {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
+
+/** 1750 → "US$ 1.750"; 199.9 → "US$ 199,90" (Paraguay separators). */
+export function formatUsd(value: number): string {
+  const [int, dec] = value.toFixed(2).split('.');
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return `US$ ${grouped}${dec === '00' ? '' : `,${dec}`}`;
+}
+
+export type Currency = 'PYG' | 'USD';
+
+export function formatPrice(value: number, currency: Currency = 'PYG'): string {
+  return currency === 'USD' ? formatUsd(value) : formatGs(value);
+}
