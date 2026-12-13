@@ -13,7 +13,10 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
   const image = product.images[0];
   return (
     <article className="group relative">
-      <Link href={`/productos/${product.slug}`} className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand">
+      <Link
+        href={`/productos/${product.slug}`}
+        className="block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+      >
         <div className="relative aspect-square overflow-hidden rounded-lg bg-tile">
           <Image
             src={image}
@@ -30,14 +33,22 @@ export function ProductCard({ product, priority = false }: { product: ProductCar
         </h3>
         <p className="mt-2 font-display text-[17px] font-medium text-brand">
           {product.price ? formatPrice(product.price, product.currency) : 'Consultar precio'}
+          {product.outOfStock && <span className="ml-2 text-xs font-normal text-muted">Sin stock</span>}
         </p>
       </Link>
-      <div className="absolute right-3 top-3 opacity-100 transition lg:translate-y-1 lg:opacity-0 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 lg:group-hover:translate-y-0 lg:group-hover:opacity-100">
-        {/* The cart totals in guaraníes: a dollar price goes as "consultar precio". */}
-        <QuickAdd
-          item={{ slug: product.slug, name: product.name, price: product.currency === 'USD' ? undefined : product.price, image }}
-        />
-      </div>
+      {!product.outOfStock && (
+        <div className="absolute right-3 top-3 opacity-100 transition lg:translate-y-1 lg:opacity-0 lg:group-focus-within:translate-y-0 lg:group-focus-within:opacity-100 lg:group-hover:translate-y-0 lg:group-hover:opacity-100">
+          {/* The cart totals in guaraníes: a dollar price goes as "consultar precio". */}
+          <QuickAdd
+            item={{
+              slug: product.slug,
+              name: product.name,
+              price: product.currency === 'USD' ? undefined : product.price,
+              image,
+            }}
+          />
+        </div>
+      )}
     </article>
   );
 }

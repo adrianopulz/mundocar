@@ -16,7 +16,7 @@ Site institucional e catálogo da **Mundo Car Equipamientos** (accesorios, multi
 
 - **Next 16 com `cacheComponents`**: dados são dinâmicos por padrão — cache explícito com `'use cache'` + `cacheLife`/`cacheTag`. Consulte `node_modules/next/dist/docs/` antes de usar uma API.
 - **Server Components por padrão**; `'use client'` só para ilhas interativas (menu, carrinho, filtros, galeria). Componentes de seção recebem dados por props e não buscam nada.
-- **Tipos em `data/*` são o contrato** com o TuPanel. Ao integrar, adapte o JSON para o tipo existente — o componente não muda. Pontos de troca: `lib/catalog.ts` (produtos), `data/pages.ts` (páginas/SEO), `data/content.ts` (seções), `data/site.ts` (globais).
+- **Tipos em `data/*` são o contrato** com o TuPanel. Ao integrar, adapte o JSON para o tipo existente — o componente não muda. Pontos de troca: `lib/catalog.ts` + `lib/products-api.ts` (produtos), `data/pages.ts` (páginas/SEO), `data/content.ts` (seções), `data/site.ts` (globais).
 - **SEO**: metadata só via `buildMetadata` (`lib/seo.ts`), nunca canonical no layout; 1 `<h1>` por página; JSON-LD via `<JsonLd>`. Toda mudança em páginas termina com `npm run build` + `npm run seo:check`.
 - **Idioma**: textos do site em espanhol do Paraguai (voseo), preços em guaraníes (`formatGs`); comentários de código em inglês; docs em português.
 - **Cores**: texto branco só sobre `brand-strong`/`brand-stronger`; sobre `cta` (verde) o texto é preto (contraste AA).
@@ -27,8 +27,8 @@ Site institucional e catálogo da **Mundo Car Equipamientos** (accesorios, multi
 
 - Etapa 1 concluída: frontend estático completo (Home, Servicios, Productos + detalhe, Contacto), carrinho local → WhatsApp, SEO base.
 - Etapa 2 (em andamento, meta: produção 100% via TuPanel): integração seção a seção via `lib/cms.ts`.
-  - Já dinâmico: contatos globais (`client` → `getSiteContact`), e na Home: Hero, Servicios más buscados, Trabajos recientes (bento), Productos destacados.
-  - Falta: banner de promoção, Visítanos, páginas Servicios/Productos/Contacto (nodes + SEO), endpoint de produtos (catálogo ainda em `data/catalog-mock.ts`), deploy de produção.
+  - Já dinâmico: contatos globais (`client` → `getSiteContact`); na Home: Hero, Servicios más buscados, Trabajos recientes (bento), Productos destacados (`featured_products`); catálogo e páginas de produto (`lib/products-api.ts`, tag `products`).
+  - Falta: banner de promoção, Visítanos, páginas Servicios/Productos/Contacto (nodes + SEO), deploy de produção.
   - Deploy: `coming-soon` (página de espera, descartável) no domínio; `dev` no netlify.app com `noindex` automático; `main` recebe a `dev` no lançamento ([docs/setup.md](docs/setup.md#6-deploy-netlify-e-página-de-espera)).
   - Webhook em `app/api/invalidate-cache`. A cada padrão novo, atualizar `docs/` e o skill `pulzlab-new-site` (modo "atualizar").
 - Pendências do cliente: horário, preços reais, textos dos serviços, fotos originais (arquivos `audi-q5-*`/`g700-*` são recortes de baixa resolução), logo vetorial.

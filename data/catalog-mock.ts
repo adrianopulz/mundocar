@@ -1,14 +1,20 @@
-// SIMULATED catalog — stands in for the TuPanel products API until it is ready.
-// Prices are placeholders. Packshots come from the supplier with white
+// SIMULATED catalog — used only when API_SITE_ENDPOINT is not set (local work
+// without TuPanel). Prices are placeholders. Packshots come from the supplier with white
 // backgrounds on purpose: the product card is designed to handle them.
+
+import type { Currency } from '@/lib/format';
 
 export type CatalogProduct = {
   slug: string;
   name: string;
   brand: string;
   category: string;
-  /** Price in guaraníes. Omit to show "Consultar precio". */
+  /** Omit to show "Consultar precio". */
   price?: number;
+  /** Default 'PYG'. TuPanel `is_dolar` → 'USD'. */
+  currency?: Currency;
+  /** TuPanel `out_of_stock`: shown, but not addable to the cart. */
+  outOfStock?: boolean;
   summary: string;
   /** Long description, one string per paragraph. */
   description: string[];

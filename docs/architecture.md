@@ -28,12 +28,13 @@ data/                 conteúdo estático tipado: o "contrato" do que virá do T
   site.ts             dados globais (nome, endereço, menu) + `contact` (fallback de telefone/WhatsApp/redes do TuPanel)
   pages.ts            uma entrada por página: título, descrição, imagem, campos de SEO
   content.ts          conteúdo das seções (hero, serviços, promo, galeria)
-  catalog-mock.ts     catálogo simulado
+  catalog-mock.ts     tipo CatalogProduct + catálogo simulado (só sem API_SITE_ENDPOINT)
 lib/                  acesso a dados e helpers
   cms.ts              TuPanel: getCmsSite (cacheado) + getters por seção (getHomeHero…)
-  catalog.ts          getProducts/getProduct… ← ponto de troca para a API de produtos
+  catalog.ts          getProducts/getProduct… (cache `products`)
+  products-api.ts     endpoints de produtos do TuPanel → CatalogProduct
   seo.ts              buildMetadata, JSON-LD builders
-  format.ts           formatGs, normalize
+  format.ts           formatGs/formatUsd/formatPrice, normalize, htmlToText
 docs/                 esta documentação
 scripts/              seo-check.mjs
 ```

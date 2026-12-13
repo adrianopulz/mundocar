@@ -174,10 +174,28 @@ export function productJsonLd(product: CatalogProduct) {
             '@type': 'Offer',
             url,
             price: product.price,
-            priceCurrency: 'PYG',
+            priceCurrency: product.currency === 'USD' ? 'USD' : 'PYG',
+            availability: product.outOfStock ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
             seller: { '@id': BUSINESS_ID },
           },
         }
       : {}),
   };
+}
+
+/**
+ * Product <title> within ~30–65 chars: "Name | Mundo Car", adding the brand and
+ * then the city when the name is short ("Tryon 240ml – Vonixx | Mundo Car").
+ */
+export function productTitle(name: string, brand?: string) {
+  const suffix = ` | ${site.name}`;
+  const candidates = [
+    `${name}${suffix}`,
+    brand && !name.toLowerCase().includes(brand.toLowerCase()) ? `${name} – ${brand}${suffix}` : undefined,
+    `${name}${brand && !name.toLowerCase().includes(brand.toLowerCase()) ? ` – ${brand}` : ''} en Encarnación${suffix}`,
+  ].filter((t): t is string => Boolean(t));
+  const fit = candidates.find((t) => t.length >= 30 && t.length <= 65);
+  if (fit) return fit;
+  if (candidates[0].length > 65) return `${name.slice(0, 65 - suffix.length - 1).trimEnd()}…${suffix}`;
+  return candidates[candidates.length - 1];
 }

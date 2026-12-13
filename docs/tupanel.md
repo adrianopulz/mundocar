@@ -7,7 +7,7 @@
 | **Site / cliente** (dados globais) | `client` → `getSiteContact()` (telefone, WhatsApp, redes), com fallback em `contact` de `data/site.ts`. Nome, endereço, horário e menu continuam em `data/site.ts` |
 | **Node de página** (um por rota) | `data/pages.ts`: título, descrição, imagem e campos de SEO + a lista de seções da rota |
 | **Paragraph** (um por seção do node) | um componente em `components/sections/` (Hero, ServicesGrid, PromoBanner…) |
-| **Endpoint de produtos** (lista + detalhe) | `lib/catalog.ts`: `getProducts`, `getProduct(slug)` |
+| **Endpoints de produtos** (lista + detalhe) | `lib/products-api.ts` → `lib/catalog.ts`: `getProducts`, `getProduct(slug)` |
 
 Partes fixas como Header, Footer e o carrinho podem continuar no código. O conteúdo principal vem do TuPanel.
 
@@ -46,7 +46,7 @@ export async function getCmsSite(): Promise<CmsSite | null> {
 }
 ```
 
-Os produtos seguem a mesma ideia em `lib/catalog.ts`. Use `cacheTag('products')` na lista e `cacheTag('product:<slug>')` no detalhe.
+Os produtos seguem a mesma ideia em `lib/catalog.ts`, com a tag `products` (ver "Endpoints de produtos").
 
 **As seções são renderizadas no servidor.** O `SiteProvider`/`useSiteData`/`ComponentMapper` da lib são client-side. Se usados para montar a página, como no pulzlab (`ClientHome`), todas as seções viram client components. Aqui, a página (server) lê os dados e escolhe o componente da seção, com um mapa `tipo do paragraph → componente` dentro de `components/sections/`. O `SiteProvider` só se justifica se uma ilha client realmente precisar de dados globais.
 
@@ -135,6 +135,34 @@ Paragraphs que apontam para produtos (hoje `featured_products`) mandam um resumo
 
 Os cards mostram a imagem inteira (`object-contain` com margem) sobre o tile claro, porque as fotos do TuPanel podem ter qualquer proporção.
 
+## Endpoints de produtos → `lib/products-api.ts`
+
+Mesmo host e mesma `X-TuPanel-Key` do endpoint principal (derivados de `API_SITE_ENDPOINT`).
+
+| Endpoint | Traz | Notas |
+|---|---|---|
+| `GET /api/products/list?page=&limit=` | `id`, `title`, `slug`, `category {id, name}`, `brand {id, name}`, `image` (string) | `meta {page, limit, total}`; `limit` máx. 100. Filtros `category=<tid>`, `brand=<tid>`, `q=`. **Sem preço, estoque nem alt** |
+| `GET /api/product?slug=<slug>` | `price` (string decimal ou `null`), `is_dolar`, `out_of_stock`, `short_description`, `description` (HTML), `key_features[]`, `specifications[] {title, text}`, `images[]`, `sku`, `components[]` | Slug inexistente = **422** |
+| `GET /api/product-categories`, `/api/product-brands` | `[{tid, name}]` | Não usados: as categorias saem dos próprios produtos |
+
+Como a lista não tem preço, `fetchTuPanelProducts()` busca a lista inteira (todas as páginas) e o detalhe de cada item em paralelo. Tudo fica num único cache: `getProducts()` em `lib/catalog.ts`, com `'use cache'`, `cacheTag('products')` e `cacheLife('hours')`. `getProduct(slug)`, os relacionados, o catálogo e o sitemap usam esse cache. Mapeamento para `CatalogProduct`:
+
+| API | `CatalogProduct` |
+|---|---|
+| `title`, `slug`, `brand.name`, `category.name` | `name`, `slug`, `brand`, `category` (sem categoria = "Otros") |
+| `price` (`"1750000.00"`, `null`) | `price` (número; `null`/0 = "Consultar precio" e sem `offers` no JSON-LD) |
+| `is_dolar` | `currency: 'USD'` → `US$ 1.750`; no carrinho vai como "consultar precio" |
+| `out_of_stock` | `outOfStock`: selo "Sin stock", sem botão de carrinho (só WhatsApp); JSON-LD `availability` |
+| `short_description` | `summary` (sem ela, o 1º parágrafo da descrição) |
+| `description` (HTML) | `description[]`, um texto por `<p>` |
+| `key_features`, `specifications` | `features`, `specs {label, value}` |
+| `images[]` | `images` (alt = nome do produto) |
+
+- Produto sem slug, título ou imagem é ignorado (aviso `[products]` no log). Detalhe que falha também.
+- **Se a lista falhar, `getProducts()` lança erro:** o build falha em vez de publicar um catálogo vazio, e o site no ar continua com a última cópia boa. Sem `API_SITE_ENDPOINT`, usa o catálogo simulado (`data/catalog-mock.ts`).
+- `<title>` do produto: `productTitle()` em `lib/seo.ts` acrescenta marca e cidade quando o nome é curto (30–65 caracteres).
+- Webhook: ao salvar um produto, o TuPanel deve mandar `{"tags": ["products"]}` para `/api/invalidate-cache`.
+
 ## Imagens do TuPanel
 
 - Vêm do mesmo host da API, em `/sites/default/files/**`, com `?itok=` (token do image style do Drupal).
@@ -145,6 +173,12 @@ Os cards mostram a imagem inteira (`object-contain` com margem) sobre o tile cla
 
 ### Problemas encontrados na API (corrigir no TuPanel)
 
+- [ ] `/api/products/list` sem `price`, `is_dolar`, `out_of_stock` e `short_description`: o site precisa buscar o detalhe de cada produto. Com esses campos na lista, o detalhe só seria necessário na página do produto.
+- [ ] `/api/product` com slug inexistente responde 422; o esperado é 404. `?id=` responde 400.
+- [ ] Produtos sem `changed` (data de alteração): o sitemap usa uma data fixa.
+- [ ] Imagens do produto sem alt (`images[]` são strings).
+- [ ] Dados: Tryon 240ml está com a marca Kojima (é Vonixx); categoria "Iluminacion LED" sem acento; alt "R4 Kokima".
+
 - [ ] A página **Contacto** vem com `slug: null` e chave `""` em `pages`: falta o alias/slug no node.
 - [x] As imagens vêm como `{ "url", "alt" }`. Preencha o alt como uma frase descritiva em espanhol (o que aparece + onde), não só o nome do produto ou do carro.
 - [ ] Faltam campos de SEO no node (`seo_title`, `meta_description`); hoje eles ficam em `data/pages.ts`.
@@ -152,5 +186,5 @@ Os cards mostram a imagem inteira (`object-contain` com margem) sobre o tile cla
 
 ## A confirmar
 
-- [ ] Endpoint de produtos: URL, paginação, campos (preço opcional, categorias, galeria, specs), slug.
+- [x] Endpoint de produtos: integrado (ver "Endpoints de produtos").
 - [ ] Quais tags o TuPanel envia no webhook (hoje o site usa `site-data`).

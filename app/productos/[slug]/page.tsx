@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { buildMetadata, metaDescription, productJsonLd } from '@/lib/seo';
+import { buildMetadata, metaDescription, productJsonLd, productTitle } from '@/lib/seo';
 import { AddToCart } from '@/components/cart/AddToCart';
 import { ProductGallery } from '@/components/catalog/ProductGallery';
 import { ProductCard } from '@/components/sections/ProductCard';
@@ -12,7 +12,7 @@ import { buttonVariants } from '@/components/ui/Button';
 import { whatsappLink } from '@/data/site';
 import { getProduct, getProducts, getRelatedProducts } from '@/lib/catalog';
 import { getSiteContact } from '@/lib/cms';
-import { formatGs } from '@/lib/format';
+import { formatPrice } from '@/lib/format';
 
 export async function generateStaticParams() {
   const products = await getProducts();
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps<'/productos/[slug]'
   if (!product) return {};
   return buildMetadata({
     path: `/productos/${product.slug}`,
-    title: `${product.name} | Mundo Car`,
+    title: productTitle(product.name, product.brand),
     description: metaDescription([product.summary, ...product.description]),
     image: product.images[0],
     imageAlt: product.name,
@@ -62,13 +62,31 @@ export default async function ProductPage({ params }: PageProps<'/productos/[slu
             <p className="mt-5 text-lg leading-relaxed text-white/80">{product.summary}</p>
 
             <p className="mt-8 font-display text-3xl font-medium">
-              {product.price ? formatGs(product.price) : <span className="text-white/80">Consultar precio</span>}
+              {product.price ? (
+                formatPrice(product.price, product.currency)
+              ) : (
+                <span className="text-white/80">Consultar precio</span>
+              )}
             </p>
+            {product.outOfStock && (
+              <p className="mt-3 inline-flex rounded-md border border-line px-3 py-1 text-sm font-normal text-muted">
+                Sin stock por el momento
+              </p>
+            )}
 
             <div className="mt-8 flex flex-col gap-4">
-              <AddToCart
-                item={{ slug: product.slug, name: product.name, price: product.price, image: product.images[0] }}
-              />
+              {/* Out of stock: only the WhatsApp question. The cart totals in guaraníes,
+                  so a dollar price goes as "consultar precio". */}
+              {!product.outOfStock && (
+                <AddToCart
+                  item={{
+                    slug: product.slug,
+                    name: product.name,
+                    price: product.currency === 'USD' ? undefined : product.price,
+                    image: product.images[0],
+                  }}
+                />
+              )}
               <a
                 href={whatsappLink(contact, `¡Hola Mundo Car! Quiero consultar por: ${product.name}`)}
                 target="_blank"

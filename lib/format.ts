@@ -20,3 +20,20 @@ export type Currency = 'PYG' | 'USD';
 export function formatPrice(value: number, currency: Currency = 'PYG'): string {
   return currency === 'USD' ? formatUsd(value) : formatGs(value);
 }
+
+/** TuPanel rich text ("<p>…</p>\n") → plain text, for short intro lines. */
+export function htmlToText(html: string | null | undefined) {
+  if (!html) return undefined;
+  const text = html
+    .replace(/<br\s*\/?>/gi, ' ')
+    .replace(/<[^>]*>/g, '')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&quot;/g, '"')
+    .replace(/&#0?39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return text || undefined;
+}

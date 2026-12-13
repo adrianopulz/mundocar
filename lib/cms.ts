@@ -14,6 +14,7 @@ import {
 } from '@/data/content';
 import type { ServiceCard, ServicesSection, Work, WorksSection } from '@/data/content';
 import { getFeaturedProducts, type ProductCardData } from '@/lib/catalog';
+import { htmlToText } from '@/lib/format';
 import { contact as staticContact, site, type SiteContact } from '@/data/site';
 
 // ---------------------------------------------------------------------------
@@ -126,22 +127,6 @@ function splitBrand(title: string): Pick<HeroProps, 'titleLead' | 'titleBrand'> 
   return { titleLead: trimmed, titleBrand: '' };
 }
 
-/** TuPanel rich text ("<p>…</p>\n") → plain text, for short intro lines. */
-function htmlToText(html: string | null | undefined) {
-  if (!html) return undefined;
-  const text = html
-    .replace(/<br\s*\/?>/gi, ' ')
-    .replace(/<[^>]*>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&quot;/g, '"')
-    .replace(/&#0?39;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&')
-    .replace(/\s+/g, ' ')
-    .trim();
-  return text || undefined;
-}
 
 function imageUrl(img: CmsImage) {
   return typeof img === 'string' ? img : img.url;
