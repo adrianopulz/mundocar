@@ -42,7 +42,7 @@ export default function ComingSoon() {
       {/* Ambient light */}
       <div className="pointer-events-none absolute left-1/2 top-[18%] size-[520px] -translate-x-1/2 rounded-full bg-brand/15 blur-[120px]" />
 
-      <div className="relative flex w-full max-w-xl flex-1 flex-col items-center justify-center py-8 text-center">
+      <div className="relative flex w-full max-w-3xl flex-1 flex-col items-center justify-center py-8 text-center">
         {/* Logo inside the LED ring */}
         <div className="relative aspect-square w-[220px] animate-fade-up sm:w-[240px]" style={delay(0)}>
           <svg aria-hidden="true" viewBox="0 0 100 100" className="absolute inset-0 size-full animate-spin-slow text-white/15">
@@ -70,16 +70,23 @@ export default function ComingSoon() {
         >
           Muy pronto
         </p>
-        <h1 className="mt-4 animate-fade-up text-[32px] font-medium leading-[1.15] sm:text-5xl" style={delay(250)}>
+        <h1 className="mt-4 max-w-2xl animate-fade-up text-[32px] font-medium leading-[1.15] sm:text-5xl" style={delay(250)}>
           Algo nuevo está llegando a{' '}
-          <span className="animate-shine bg-linear-to-r from-brand via-white to-brand bg-[length:200%_100%] bg-clip-text text-transparent">
+          <span className="animate-shine whitespace-nowrap bg-linear-to-r from-brand via-white to-brand bg-[length:200%_100%] bg-clip-text text-transparent">
             {site.name}
           </span>
         </h1>
-        <p className="mt-6 max-w-md animate-fade-up text-lg leading-relaxed text-white/75" style={delay(380)}>
-          Estamos preparando nuestro nuevo sitio de multimedia, iluminación LED, accesorios y estética para tu auto en
-          Encarnación. Mientras tanto, escribinos o visitanos en el taller.
-        </p>
+        <div className="mt-6 max-w-2xl animate-fade-up space-y-3 text-[17px] leading-relaxed text-white/75" style={delay(380)}>
+          <p>
+            Estamos preparando nuestro nuevo sitio web para atenderte mejor: vas a poder ver nuestros productos, consultar
+            precios y armar tu pedido con toda comodidad, desde donde estés.
+          </p>
+          <p>
+            Acá vas a encontrar productos de estética automotriz, multimedia y accesorios. En nuestro taller realizamos
+            instalación de multimedia, faros y barras LED, restauración de faros y mucho más.
+          </p>
+          <p className="text-white">Mientras tanto, escribinos por WhatsApp o visitanos en Encarnación.</p>
+        </div>
 
         <div className="mt-8 flex animate-fade-up flex-col items-center gap-5" style={delay(500)}>
           <a
