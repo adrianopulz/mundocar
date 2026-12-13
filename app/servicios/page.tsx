@@ -3,20 +3,20 @@ import { PageHeader } from '@/components/sections/PageHeader';
 import { PromoBanner } from '@/components/sections/PromoBanner';
 import { ServiceRows } from '@/components/sections/ServiceRows';
 import { VisitUs } from '@/components/sections/VisitUs';
-import { promo } from '@/data/content';
 import { pageMetadata } from '@/data/pages';
-import { getPage, getServices, getSiteContact, getVisitUs } from '@/lib/cms';
+import { getPage, getProductBanners, getServices, getSiteContact, getVisitUs } from '@/lib/cms';
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata(await getPage('servicios'));
 }
 
 export default async function ServiciosPage() {
-  const [page, contact, visit, services] = await Promise.all([
+  const [page, contact, visit, services, banners] = await Promise.all([
     getPage('servicios'),
     getSiteContact(),
     getVisitUs('servicios'),
     getServices(),
+    getProductBanners('servicios'),
   ]);
   return (
     <>
@@ -39,7 +39,9 @@ export default async function ServiciosPage() {
         )}
       </PageHeader>
       <ServiceRows services={services} contact={contact} />
-      <PromoBanner {...promo} contact={contact} />
+      {banners.map((b, i) => (
+        <PromoBanner key={i} {...b} contact={contact} />
+      ))}
       {visit && <VisitUs {...visit} contact={contact} />}
     </>
   );

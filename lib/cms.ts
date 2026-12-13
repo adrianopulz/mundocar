@@ -18,11 +18,13 @@ import {
   BENTO_SHAPES,
   featuredServices as staticFeaturedServices,
   hero as staticHero,
+  promo as staticPromo,
+  promoMessage,
   recentWorks as staticRecentWorks,
   services as staticServices,
   visitUs as staticVisitUs,
 } from '@/data/content';
-import type { Service, ServiceCard, ServicesSection, VisitSection, Work, WorksSection } from '@/data/content';
+import type { Promo, Service, ServiceCard, ServicesSection, VisitSection, Work, WorksSection } from '@/data/content';
 import { getFeaturedProducts, type ProductCardData } from '@/lib/catalog';
 import { htmlToText, slugify } from '@/lib/format';
 import { contact as staticContact, site, type SiteContact } from '@/data/site';
@@ -69,6 +71,24 @@ export type CmsComponent =
         link?: CmsLink | null;
         image?: CmsImage | null;
         /** 'service' = one row of /servicios. */
+        variation?: string;
+      };
+    }
+  | {
+      type: 'product_banner';
+      data: {
+        title?: string | null;
+        /** Small label ("Oferta"). */
+        subtitle?: string | null;
+        text?: string | null;
+        /** Regular price (number or decimal string). */
+        price?: number | string | null;
+        /** Offer price; with `price`, the banner shows the discount. */
+        new_price?: number | string | null;
+        is_dolar?: boolean;
+        valid_until?: string | null;
+        image?: CmsImage | null;
+        link?: CmsLink | null;
         variation?: string;
       };
     }
@@ -302,6 +322,48 @@ export async function getServices(): Promise<Service[]> {
       };
     })
     .filter((s): s is Service => s !== null);
+}
+
+/** Positive amount from a number or decimal string ("750000.00"), else undefined. */
+function amount(raw: unknown) {
+  const n = typeof raw === 'number' ? raw : typeof raw === 'string' ? Number(raw) : NaN;
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+}
+
+/**
+ * Offer banners: `product_banner` paragraphs of a page, in page order (Home,
+ * Servicios). `subtitle` is the small label, `price` the regular price and
+ * `new_price` the offer price (badge = discount). Without a title the banner
+ * is skipped; none = no section.
+ */
+export async function getProductBanners(key: PageKey): Promise<Promo[]> {
+  const cms = await getCmsSite();
+  if (!cms) return key === 'home' || key === 'servicios' ? [staticPromo] : [];
+  return findComponents(cms.pages[staticPages[key].slug], 'product_banner').flatMap(({ data }): Promo[] => {
+    const title = data.title?.trim();
+    if (!title) return [];
+    const regular = amount(data.price);
+    const offer = amount(data.new_price);
+    // Only one price given: it is the price shown, with no discount.
+    const price = offer ?? regular;
+    const oldPrice = offer && regular && regular > offer ? regular : undefined;
+    const image = data.image ? (typeof data.image === 'string' ? { url: data.image, alt: undefined } : data.image) : undefined;
+    return [
+      {
+        eyebrow: data.subtitle?.trim() || '',
+        title,
+        text: htmlToText(data.text) || '',
+        price,
+        oldPrice,
+        currency: data.is_dolar ? 'USD' : 'PYG',
+        validUntil: data.valid_until?.trim() || undefined,
+        image: image?.url || undefined,
+        imageAlt: image?.alt || undefined,
+        more: data.link?.url ? { href: data.link.url, label: data.link.text?.trim() || 'Ver más' } : undefined,
+        buyMessage: promoMessage(title, price, oldPrice),
+      },
+    ];
+  });
 }
 
 export type FeaturedProductsSection = { title: string; products: ProductCardData[] };

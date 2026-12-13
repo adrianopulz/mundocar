@@ -6,7 +6,6 @@ import { PromoBanner } from '@/components/sections/PromoBanner';
 import { ServicesGrid } from '@/components/sections/ServicesGrid';
 import { VisitUs } from '@/components/sections/VisitUs';
 import { WorksGallery } from '@/components/sections/WorksGallery';
-import { promo } from '@/data/content';
 import { site } from '@/data/site';
 import { pageMetadata } from '@/data/pages';
 import {
@@ -15,6 +14,7 @@ import {
   getHomeHero,
   getHomeRecentWorks,
   getPage,
+  getProductBanners,
   getSiteContact,
   getVisitUs,
 } from '@/lib/cms';
@@ -24,13 +24,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [page, contact, hero, featuredServices, recentWorks, featured, visit] = await Promise.all([
+  const [page, contact, hero, featuredServices, recentWorks, featured, banners, visit] = await Promise.all([
     getPage('home'),
     getSiteContact(),
     getHomeHero(),
     getHomeFeaturedServices(),
     getHomeRecentWorks(),
     getHomeFeaturedProducts(),
+    getProductBanners('home'),
     getVisitUs('home'),
   ]);
   return (
@@ -43,7 +44,9 @@ export default async function Home() {
       {featuredServices && <ServicesGrid {...featuredServices} />}
       {recentWorks && <WorksGallery {...recentWorks} facebook={contact.social.facebook} />}
       {featured && <FeaturedProducts {...featured} />}
-      <PromoBanner {...promo} contact={contact} />
+      {banners.map((b, i) => (
+        <PromoBanner key={i} {...b} contact={contact} />
+      ))}
       {visit && <VisitUs {...visit} contact={contact} />}
     </>
   );

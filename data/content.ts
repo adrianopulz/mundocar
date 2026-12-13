@@ -2,6 +2,8 @@
 // shop's own (Facebook). Files named audi-q5-* / g700-* are
 // low-res crops from screenshots — replace when originals are available.
 
+import type { Currency } from '@/lib/format';
+
 export type Service = {
   /** Anchor on /servicios (#multimedia); Home cards link to it. */
   slug: string;
@@ -16,15 +18,22 @@ export type Service = {
   link?: { url: string; text: string };
 };
 
+/** Promo / product banner (TuPanel `product_banner`). */
 export type Promo = {
-  badge: string;
+  /** Small label next to the discount badge ("Oferta"). */
+  eyebrow: string;
   title: string;
-  subtitle: string;
-  price: number;
+  text: string;
+  /** Price now. Without it, no price block. */
+  price?: number;
+  /** Price before the offer; with `price`, the discount badge is derived. */
   oldPrice?: number;
+  currency?: Currency;
   validUntil?: string;
-  image: string;
-  moreHref: string;
+  /** Without it, the banner is text only. */
+  image?: string;
+  imageAlt?: string;
+  more?: { href: string; label: string };
   buyMessage: string;
 };
 
@@ -138,14 +147,27 @@ export const recentWorks: WorksSection = {
 };
 
 export const promo: Promo = {
-  badge: '-20%',
+  eyebrow: 'Oferta',
   title: 'Kit lavadero Vonixx',
-  subtitle: 'Kit de lavado de autos con protección: todo lo que necesitás para un acabado profesional en casa.',
-  // TODO: confirm price — design said "G$ 750.000.000"
+  text: 'Kit de lavado de autos con protección: todo lo que necesitás para un acabado profesional en casa.',
   price: 750000,
   oldPrice: 937500,
   validUntil: 'Válido hasta agotar stock',
   image: '/images/productos/carrinho.jpg',
-  moreHref: '/productos?cat=detailing',
-  buyMessage: '¡Hola! Quiero comprar el Kit lavadero Vonixx con 20% de descuento.',
+  imageAlt: 'Carrito de detailing con productos Vonixx',
+  more: { href: '/productos', label: 'Ver productos' },
+  buyMessage: promoMessage('Kit lavadero Vonixx', 750000, 937500),
 };
+
+/** Discount in whole percent, or undefined when there is none. */
+export function promoDiscount(price?: number, oldPrice?: number) {
+  if (!price || !oldPrice || oldPrice <= price) return undefined;
+  const pct = Math.round((1 - price / oldPrice) * 100);
+  return pct > 0 ? pct : undefined;
+}
+
+/** WhatsApp message for the "Comprar ahora" button. */
+export function promoMessage(title: string, price?: number, oldPrice?: number) {
+  const pct = promoDiscount(price, oldPrice);
+  return `¡Hola! Quiero comprar el ${title}${pct ? ` con ${pct}% de descuento` : ''}.`;
+}
