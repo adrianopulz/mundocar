@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { cacheLife } from 'next/cache';
 import { Container } from '@/components/ui/Container';
-import { menuItems, site, type SiteContact } from '@/data/site';
+import { addressLine, menuItems, site, type SiteContact } from '@/data/site';
 import { PULZLAB_ORG } from '@/lib/seo';
 
 async function CurrentYear() {
@@ -32,7 +32,7 @@ export function Footer({ contact }: { contact: SiteContact }) {
           </nav>
         </div>
         <address className="text-center not-italic leading-relaxed">
-          {site.address}
+          {addressLine(contact)}
           <br />
           <a href={`tel:${contact.phoneE164}`} className="transition-colors hover:text-white">
             {contact.phoneDisplay}

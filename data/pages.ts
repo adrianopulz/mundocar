@@ -1,15 +1,17 @@
 // One record per page: drives both the <head> metadata and the visible
-// PageHeader. Mirrors what a TuPanel page node will provide (title, description,
-// image + SEO fields). See docs/tupanel.md.
+// PageHeader. getPage() in lib/cms.ts lays the TuPanel node (title,
+// short_description) over these values, field by field. See docs/tupanel.md.
 import type { Metadata } from 'next';
 import { buildMetadata, DEFAULT_DESCRIPTION, DEFAULT_TITLE } from '@/lib/seo';
 
 export type PageMeta = {
   path: string;
+  /** TuPanel page key (node slug). */
+  slug: string;
   /** Breadcrumb / <title> label */
   label: string;
   title: string;
-  /** Short (≤ ~160 chars): shown under the H1 and used as meta description */
+  /** Short (≤ ~160 chars): shown under the H1. TuPanel `short_description`. */
   description: string;
   image?: string;
   /** <title>, brand included, 50–60 chars. */
@@ -21,13 +23,18 @@ export type PageMeta = {
 export const pages = {
   home: {
     path: '/',
+    slug: 'home',
     label: 'Inicio',
     title: 'Inicio',
     description: DEFAULT_DESCRIPTION,
     seoTitle: DEFAULT_TITLE,
+    // Set explicitly: the home has no header text, so the node's short
+    // description must not become its meta description.
+    seoDescription: DEFAULT_DESCRIPTION,
   },
   servicios: {
     path: '/servicios',
+    slug: 'servicios',
     label: 'Servicios',
     title: 'Nuestros servicios',
     description:
@@ -39,6 +46,7 @@ export const pages = {
   },
   productos: {
     path: '/productos',
+    slug: 'productos',
     label: 'Productos',
     title: 'Productos',
     description: 'Agregá productos al carrito y envianos tu pedido por WhatsApp. Te respondemos con disponibilidad y precio final.',
@@ -49,6 +57,7 @@ export const pages = {
   },
   contacto: {
     path: '/contacto',
+    slug: 'contacto',
     label: 'Contacto',
     title: 'Hablemos de tu auto',
     description: 'Visitanos en Encarnación o escribinos por WhatsApp y coordinamos la instalación o el producto que necesitás.',
@@ -58,6 +67,8 @@ export const pages = {
       'Visitá Mundo Car en Cerro Corá c/ Honorio González, Encarnación, o escribinos por WhatsApp para coordinar la instalación o el producto que necesitás.',
   },
 } satisfies Record<string, PageMeta>;
+
+export type PageKey = keyof typeof pages;
 
 export function pageMetadata(page: PageMeta): Metadata {
   return buildMetadata({

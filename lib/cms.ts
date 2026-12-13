@@ -11,11 +11,14 @@ import {
   featuredServices as staticFeaturedServices,
   hero as staticHero,
   recentWorks as staticRecentWorks,
+  services as staticServices,
+  visitUs as staticVisitUs,
 } from '@/data/content';
-import type { ServiceCard, ServicesSection, Work, WorksSection } from '@/data/content';
+import type { Service, ServiceCard, ServicesSection, VisitSection, Work, WorksSection } from '@/data/content';
 import { getFeaturedProducts, type ProductCardData } from '@/lib/catalog';
-import { htmlToText } from '@/lib/format';
+import { htmlToText, slugify } from '@/lib/format';
 import { contact as staticContact, site, type SiteContact } from '@/data/site';
+import { pages as staticPages, type PageKey, type PageMeta } from '@/data/pages';
 
 // ---------------------------------------------------------------------------
 // Raw API types (GET /api/site)
@@ -47,6 +50,19 @@ export type CmsComponent =
       };
     }
   | { type: 'featured_products'; data: { title?: string | null; products?: CmsProductSummary[] } }
+  | { type: 'text'; data: { title?: string | null; text?: string | null; variation?: string } }
+  | {
+      type: 'banner';
+      data: {
+        title?: string | null;
+        subtitle?: string | null;
+        text?: string | null;
+        link?: CmsLink | null;
+        image?: CmsImage | null;
+        /** 'service' = one row of /servicios. */
+        variation?: string;
+      };
+    }
   | { type: string; data: Record<string, unknown> };
 
 /** Product as TuPanel references it (content reference in a paragraph). */
@@ -62,7 +78,13 @@ export type CmsProductSummary = {
   is_dolar?: boolean;
 };
 
-export type CmsPage = { title: string; slug: string | null; components: CmsComponent[] };
+export type CmsPage = {
+  title: string;
+  slug: string | null;
+  /** Shown under the H1 of inner pages. */
+  short_description?: string | null;
+  components: CmsComponent[];
+};
 
 export type CmsSite = {
   client: {
@@ -71,6 +93,15 @@ export type CmsSite = {
     facebook?: string;
     instagram?: string;
     whatsapp?: string;
+    email?: string;
+    /** Street only ("Cerro Corá c/ Honorio González."). */
+    address?: string;
+    city?: string;
+    region?: string;
+    /** ISO code ("PY"); not sent yet. */
+    country?: string;
+    latitude?: number | string | null;
+    longitude?: number | string | null;
   };
   /** Keyed by page slug ("home", …). */
   pages: Record<string, CmsPage>;
@@ -108,6 +139,13 @@ function findComponent<T extends CmsComponent['type']>(page: CmsPage | undefined
   return page?.components.find(
     (c) => c.type === type && (variation === undefined || (c.data as { variation?: string }).variation === variation),
   ) as Extract<CmsComponent, { type: T }> | undefined;
+}
+
+/** Every paragraph of a type (and variation) in a page, in page order. */
+function findComponents<T extends CmsComponent['type']>(page: CmsPage | undefined, type: T, variation?: string) {
+  return (page?.components ?? []).filter(
+    (c) => c.type === type && (variation === undefined || (c.data as { variation?: string }).variation === variation),
+  ) as Extract<CmsComponent, { type: T }>[];
 }
 
 // ---------------------------------------------------------------------------
@@ -201,6 +239,53 @@ export async function getHomeRecentWorks(): Promise<WorksSection> {
   };
 }
 
+/**
+ * "Visitanos en el taller": `text` paragraph with variation `visit_taller`, in
+ * every page that shows the section (Home, Servicios). Each field falls back
+ * to the static text.
+ */
+export async function getVisitUs(key: PageKey): Promise<VisitSection> {
+  const cms = await getCmsSite();
+  const data = findComponent(cms?.pages[staticPages[key].slug], 'text', 'visit_taller')?.data;
+  return {
+    title: data?.title?.trim() || staticVisitUs.title,
+    text: htmlToText(data?.text) || staticVisitUs.text,
+  };
+}
+
+/**
+ * /servicios rows: one `banner` paragraph with variation `service` per
+ * service, in page order. `subtitle` is the short chip label and the anchor
+ * (`/servicios#<slug>`, Home cards link there); without it, the title.
+ * Without any valid banner, the static list.
+ */
+export async function getServices(): Promise<Service[]> {
+  const cms = await getCmsSite();
+  const used = new Map<string, number>();
+  const services = findComponents(cms?.pages[staticPages.servicios.slug], 'banner', 'service')
+    .map(({ data }): Service | null => {
+      const title = data.title?.trim();
+      if (!title) return null;
+      const shortTitle = data.subtitle?.trim() || title;
+      // Unique anchors even if two banners share a label.
+      const base = slugify(shortTitle) || 'servicio';
+      const n = (used.get(base) ?? 0) + 1;
+      used.set(base, n);
+      const image = data.image ? (typeof data.image === 'string' ? { url: data.image, alt: undefined } : data.image) : undefined;
+      return {
+        slug: n > 1 ? `${base}-${n}` : base,
+        title,
+        shortTitle,
+        description: htmlToText(data.text) ?? '',
+        image: image?.url || undefined,
+        imageAlt: image?.alt || undefined,
+        link: data.link?.url ? { url: data.link.url, text: data.link.text || 'Ver más' } : undefined,
+      };
+    })
+    .filter((s): s is Service => s !== null);
+  return services.length ? services : staticServices;
+}
+
 export type FeaturedProductsSection = { title: string; products: ProductCardData[] };
 
 /** TuPanel product reference → product card. Without title, slug or image it is skipped. */
@@ -275,13 +360,43 @@ function cleanProfileUrl(raw: string | undefined) {
   }
 }
 
-/** Phone, WhatsApp and social links from TuPanel `client`; each field falls back to the static one. */
+/** Trimmed text, or undefined when empty. Trailing dots go: the site adds its own punctuation. */
+function text(raw: string | null | undefined) {
+  const t = raw?.trim().replace(/\.+$/, '').trim();
+  return t || undefined;
+}
+
+/** Both coordinates, as numbers within range, or undefined. */
+function geo(lat: unknown, lng: unknown) {
+  const la = Number(lat);
+  const lo = Number(lng);
+  if (lat == null || lng == null || !Number.isFinite(la) || !Number.isFinite(lo)) return undefined;
+  if (Math.abs(la) > 90 || Math.abs(lo) > 180 || (la === 0 && lo === 0)) return undefined;
+  return { lat: la, lng: lo };
+}
+
+function email(raw: string | undefined) {
+  const t = raw?.trim().toLowerCase();
+  return t && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t) ? t : undefined;
+}
+
+/** Phone, WhatsApp, social links, e-mail and address from TuPanel `client`; each field falls back to the static one. */
 export async function getSiteContact(): Promise<SiteContact> {
   const client = (await getCmsSite())?.client;
   if (!client) return staticContact;
   const phone = client.phone ? fullNumber(client.phone) : undefined;
   const whatsapp = client.whatsapp ? fullNumber(client.whatsapp) : undefined;
+  const a = staticContact.address;
   return {
+    email: email(client.email) ?? staticContact.email,
+    address: {
+      street: text(client.address) ?? a.street,
+      city: text(client.city) ?? a.city,
+      region: text(client.region) ?? a.region,
+      country: text(client.country)?.toUpperCase() ?? a.country,
+      countryName: a.countryName,
+    },
+    geo: geo(client.latitude, client.longitude) ?? staticContact.geo,
     phoneDisplay: phone && client.phone ? phoneDisplay(client.phone) : staticContact.phoneDisplay,
     phoneE164: phone ? `+${phone}` : staticContact.phoneE164,
     whatsapp: whatsapp ? `https://wa.me/${whatsapp}` : staticContact.whatsapp,
@@ -289,5 +404,25 @@ export async function getSiteContact(): Promise<SiteContact> {
       facebook: cleanProfileUrl(client.facebook) ?? staticContact.social.facebook,
       instagram: cleanProfileUrl(client.instagram) ?? staticContact.social.instagram,
     },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Pages (title + short description per node)
+// ---------------------------------------------------------------------------
+
+/**
+ * Page header and SEO data: TuPanel node (`title` → H1, `short_description` →
+ * text under it) over data/pages.ts, field by field. <title> and meta
+ * description stay in data/pages.ts until the node has SEO fields.
+ */
+export async function getPage(key: PageKey): Promise<PageMeta> {
+  const fallback = staticPages[key];
+  const node = (await getCmsSite())?.pages[fallback.slug];
+  if (!node) return fallback;
+  return {
+    ...fallback,
+    title: node.title?.trim() || fallback.title,
+    description: htmlToText(node.short_description) || fallback.description,
   };
 }

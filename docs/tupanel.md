@@ -4,7 +4,7 @@
 
 | No TuPanel | No site |
 |---|---|
-| **Site / cliente** (dados globais) | `client` → `getSiteContact()` (telefone, WhatsApp, redes), com fallback em `contact` de `data/site.ts`. Nome, endereço, horário e menu continuam em `data/site.ts` |
+| **Site / cliente** (dados globais) | `client` → `getSiteContact()` (telefone, WhatsApp, redes, e-mail, endereço), com fallback em `contact` de `data/site.ts`. Nome, horário e menu continuam em `data/site.ts` |
 | **Node de página** (um por rota) | `data/pages.ts`: título, descrição, imagem e campos de SEO + a lista de seções da rota |
 | **Paragraph** (um por seção do node) | um componente em `components/sections/` (Hero, ServicesGrid, PromoBanner…) |
 | **Endpoints de produtos** (lista + detalhe) | `lib/products-api.ts` → `lib/catalog.ts`: `getProducts`, `getProduct(slug)` |
@@ -86,8 +86,16 @@ O layout chama `getSiteContact()` e passa o `contact` (tipo `SiteContact`) por p
 | `phone` | `(975) 622211` (local; aceita também `0975…` ou com `595`) | `phoneDisplay` `+595 (975) 622211`, `phoneE164` `+595975622211` |
 | `whatsapp` | `595975622211` | `https://wa.me/595975622211` (`whatsappLink(contact, msg)`) |
 | `facebook`, `instagram` | URL do perfil | URL sem query (no Facebook `profile.php` mantém só o `id`). Vazio = ícone escondido e fora do `sameAs` |
+| `email` | `contato@dominio.com` | minúsculas; inválido = fallback (`null` = não aparece). Contacto (`mailto:`) e JSON-LD `email` |
+| `address`, `city`, `region` | `Cerro Corá c/ Honorio González.`, `Encarnación`, `Itapúa` | `contact.address` (ponto final removido). Na tela: `addressLine()` → "Cerro Corá c/ Honorio González, Encarnación – Itapúa" (Contacto, Visítanos, rodapé). Mapa: `mapsQuery()` ("c/" vira "y"). JSON-LD `PostalAddress` e `areaServed` |
+| `country` (ainda não vem) | ISO, `PY` | `address.country`; fallback `PY` / Paraguay |
+| `latitude`, `longitude` | `-27.3337687`, `-55.8604458` (número ou texto) | `contact.geo`; inválido, fora da faixa ou 0,0 = fallback. Mapa com pino exato (`mapsQuery()` usa as coordenadas, `z=16`) e JSON-LD `geo` (`GeoCoordinates`). Sem coordenadas, o mapa busca o endereço em texto |
 
 Cada campo vazio ou inválido cai para o valor estático em `contact` (`data/site.ts`).
+
+### Páginas → `getPage(key)`
+
+Cada node de página (chave = slug: `home`, `servicios`, `productos`, `contacto`) traz `title` e `short_description`. `getPage()` (`lib/cms.ts`) os coloca sobre `data/pages.ts`, campo a campo: `title` → H1 do `PageHeader`, `short_description` → texto abaixo dele. `<title>` e meta description continuam em `data/pages.ts` (`seoTitle`, `seoDescription`) até o node ter campos de SEO. A Home não tem cabeçalho: o `short_description` dela não é usado, e o `seoDescription` dela é fixo para não herdar o texto do node.
 
 
 Header `X-TuPanel-Key: <API_KEY>`. Uma chamada traz o cliente e **todas as páginas** (geralmente 1–3), indexadas pelo slug:
@@ -128,6 +136,8 @@ No site, isso vira `lib/cms.ts`:
 | Servicios más buscados (Home) | `cards`, `variation: featured_services` | `title`, `text` (opcional, abaixo do título), `cards[].title`, `cards[].link.url`, `cards[].image`. Card sem título, link ou imagem é ignorado | botão "Más servicios" |
 | Trabajos recientes (Home) | `cards`, `variation: bento` | `title`, `text` (HTML vira texto puro), `cards[].title` (nome grande), `cards[].subtitle` (etiqueta verde acima), `cards[].image` (`url` + `alt`). O formato vem da **posição**: 1º alto, 2º largo, 3º alto, 4º e 5º normais (ordem do grid 4×2). Para mudar o formato, reordene no TuPanel | botão "Ver más trabajos" (Facebook) |
 | Productos destacados (Home) | `featured_products` (referências a produtos do TuPanel, escolhidos à mão) | `title` (vazio = "Productos destacados"), `products[]`: `title`, `slug` (→ `/productos/<slug>`), `image {url, alt}`, `brand.name`, `price` (string decimal, `"1750000.00"`), `is_dolar` (preço em US$). Produto sem título, slug ou imagem é ignorado (aviso `[cms]`). Nenhum válido = destacados do catálogo. A página de detalhe depende do endpoint de produtos | botões "Ver todos" |
+| Visitanos en el taller (Home e Servicios) | `text`, `variation: visit_taller` (um em cada página que mostra a seção) | `title`, `text` (HTML vira texto puro). `getVisitUs(pageKey)`; cada campo vazio cai para o estático | endereço/telefone/WhatsApp vêm do `client`; botão "Cómo llegar" abre a rota no Google Maps (`directionsUrl()`: coordenadas ou endereço) |
+| Lista de serviços (/servicios) | `banner`, `variation: service`, um paragraph por serviço, na ordem da página | `title`, `subtitle` (rótulo curto do atalho e âncora `#<slug>`; vazio = título), `text` (HTML → texto), `image {url, alt}` (sem imagem = linha só de texto), `link` (botão extra opcional). `getServices()`; nenhum válido = lista estática. Âncoras repetidas ganham `-2` | botão "Consultar" (WhatsApp) |
 
 #### Produtos referenciados em paragraphs (`CmsProductSummary`)
 
@@ -202,7 +212,11 @@ Mapeamento para `CatalogProduct`:
 - [ ] Sugestão: `slug` nas referências `category`/`brand` dos produtos (hoje o site cruza pelo id).
 - [ ] Dados: categoria "Iluminacion" sem acento; alt "R4 Kokima"; alt do Blend diz "500ml" (o produto é 240ml); `subwoofer-kojima-sb3` com marca Sparco; `mtx-tx265s…` (alto-falantes) em Interior; `kit-regimiento-8` sem categoria; `barra-spot-cuadrado` e `sparco-cubre-auto-tri-capa-xl` sem marca; "TECHNOGOLY" no título/slug do foco MH. 29 de 33 produtos sem imagem.
 
-- [ ] A página **Contacto** vem com `slug: null` e chave `""` em `pages`: falta o alias/slug no node.
+- [x] Páginas `servicios`, `productos` e `contacto` com slug e `short_description`.
+- [ ] `client.city` = "Encaranción" (deveria ser "Encarnación"); `client.email` = "…@gamil.com" (provável "gmail.com"). Aparecem assim no site e no JSON-LD até corrigir.
+- [x] `latitude`/`longitude` em `client`.
+- [ ] Faltam em `client`: `country` (fallback PY) e `hours`.
+- [ ] Banners `service`: faltam `image` e `subtitle`. Sem `subtitle`, as âncoras viram `#instalacion-de-multimedia` e os cards da Home (`/servicios#multimedia`, `#faros-led`, `#barra-led`) não encontram a linha: use subtitles "Multimedia", "Faros LED", "Barra LED" (ou ajuste o link dos cards). Falta o serviço Barra LED.
 - [x] As imagens vêm como `{ "url", "alt" }`. Preencha o alt como uma frase descritiva em espanhol (o que aparece + onde), não só o nome do produto ou do carro.
 - [ ] Faltam campos de SEO no node (`seo_title`, `meta_description`); hoje eles ficam em `data/pages.ts`.
 - [x] O `facebook` vinha com parâmetros (`&locale=es_LA`, `&local`). O site limpa a URL (`cleanProfileUrl`).

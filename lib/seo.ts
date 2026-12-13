@@ -123,16 +123,20 @@ export function siteJsonLd(contact: SiteContact) {
         image: absoluteUrl(DEFAULT_OG_IMAGE.url),
         description: DEFAULT_DESCRIPTION,
         telephone: contact.phoneE164,
+        ...(contact.email ? { email: contact.email } : {}),
         address: {
           '@type': 'PostalAddress',
-          streetAddress: site.streetAddress,
-          addressLocality: 'Encarnación',
-          addressRegion: 'Itapúa',
-          addressCountry: 'PY',
+          streetAddress: contact.address.street,
+          addressLocality: contact.address.city,
+          addressRegion: contact.address.region,
+          addressCountry: contact.address.country,
         },
+        ...(contact.geo
+          ? { geo: { '@type': 'GeoCoordinates', latitude: contact.geo.lat, longitude: contact.geo.lng } }
+          : {}),
         areaServed: [
-          { '@type': 'City', name: 'Encarnación' },
-          { '@type': 'AdministrativeArea', name: 'Itapúa' },
+          { '@type': 'City', name: contact.address.city },
+          { '@type': 'AdministrativeArea', name: contact.address.region },
         ],
         // TODO: openingHoursSpecification once the client confirms hours (site.hours)
         ...(sameAs.length ? { sameAs } : {}),

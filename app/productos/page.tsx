@@ -7,14 +7,12 @@ import { PageHeader } from '@/components/sections/PageHeader';
 import { buttonVariants } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { WhatsappIcon } from '@/components/ui/icons';
-import { catalogSeo, pages } from '@/data/pages';
+import { catalogSeo } from '@/data/pages';
 import { whatsappLink, type SiteContact } from '@/data/site';
 import { getCategories, getProductsPage } from '@/lib/catalog';
 import { catalogHref, parseCatalogQuery, type CatalogQuery } from '@/lib/catalog-query';
-import { getSiteContact } from '@/lib/cms';
+import { getPage, getSiteContact } from '@/lib/cms';
 import { buildMetadata, metaDescription } from '@/lib/seo';
-
-const page = pages.productos;
 
 /**
  * Indexable: /productos, its pages (?page=2) and category pages (?cat=…),
@@ -24,7 +22,7 @@ const page = pages.productos;
  */
 export async function generateMetadata({ searchParams }: PageProps<'/productos'>): Promise<Metadata> {
   const query = parseCatalogQuery(await searchParams);
-  const [categories, result] = await Promise.all([getCategories(), getProductsPage(query)]);
+  const [categories, result, page] = await Promise.all([getCategories(), getProductsPage(query), getPage('productos')]);
   const category = categories.find((c) => c.slug === query.cat);
   const badCategory = Boolean(query.cat && !category);
   const pastEnd = query.page > result.pageCount;
@@ -44,7 +42,8 @@ export async function generateMetadata({ searchParams }: PageProps<'/productos'>
   });
 }
 
-export default function ProductosPage({ searchParams }: PageProps<'/productos'>) {
+export default async function ProductosPage({ searchParams }: PageProps<'/productos'>) {
+  const page = await getPage('productos');
   return (
     <>
       <PageHeader title={page.title} description={page.description} image={page.image} breadcrumb={[{ label: page.label }]} />

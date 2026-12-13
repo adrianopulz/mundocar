@@ -3,12 +3,17 @@
 // low-res crops from screenshots — replace when originals are available.
 
 export type Service = {
+  /** Anchor on /servicios (#multimedia); Home cards link to it. */
   slug: string;
   title: string;
   /** Short label for chips / quick nav */
   shortTitle: string;
   description: string;
-  image: string;
+  /** Without image the row is text only. */
+  image?: string;
+  imageAlt?: string;
+  /** Optional extra button (TuPanel `link`). */
+  link?: { url: string; text: string };
 };
 
 export type Promo = {
@@ -34,6 +39,14 @@ export type Work = {
 };
 
 export type WorksSection = { title: string; text?: string; works: Work[] };
+
+/** "Visitanos en el taller" (Home and Servicios). TuPanel `text`, variation `visit_taller`. */
+export type VisitSection = { title: string; text: string };
+
+export const visitUs: VisitSection = {
+  title: 'Visitanos en el taller',
+  text: 'Traé tu auto, te asesoramos y coordinamos la instalación el mismo día cuando hay disponibilidad.',
+};
 
 const LOREM_SERVICE =
   'Nos especializamos en brindar soluciones completas para tu vehículo, combinando calidad, tecnología y atención personalizada. Ofrecemos servicios de estética automotriz, pulido y detallado, instalación de accesorios, cámaras, multimedia, iluminación y mucho más.';
@@ -98,7 +111,9 @@ export type ServicesSection = { title: string; text?: string; cards: ServiceCard
 /** Home "featured services" section; the three cards follow the design. */
 export const featuredServices: ServicesSection = {
   title: 'Servicios más buscados',
-  cards: services.slice(0, 3).map((s) => ({ title: s.title, href: `/servicios#${s.slug}`, image: s.image })),
+  cards: services
+    .flatMap((s) => (s.image ? [{ title: s.title, href: `/servicios#${s.slug}`, image: s.image }] : []))
+    .slice(0, 3),
 };
 
 /**
@@ -131,6 +146,6 @@ export const promo: Promo = {
   oldPrice: 937500,
   validUntil: 'Válido hasta agotar stock',
   image: '/images/productos/carrinho.jpg',
-  moreHref: '/productos?cat=Est%C3%A9tica',
+  moreHref: '/productos?cat=detailing',
   buyMessage: '¡Hola! Quiero comprar el Kit lavadero Vonixx con 20% de descuento.',
 };

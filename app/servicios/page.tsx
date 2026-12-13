@@ -3,15 +3,21 @@ import { PageHeader } from '@/components/sections/PageHeader';
 import { PromoBanner } from '@/components/sections/PromoBanner';
 import { ServiceRows } from '@/components/sections/ServiceRows';
 import { VisitUs } from '@/components/sections/VisitUs';
-import { promo, services } from '@/data/content';
-import { pageMetadata, pages } from '@/data/pages';
-import { getSiteContact } from '@/lib/cms';
+import { promo } from '@/data/content';
+import { pageMetadata } from '@/data/pages';
+import { getPage, getServices, getSiteContact, getVisitUs } from '@/lib/cms';
 
-const page = pages.servicios;
-export const metadata: Metadata = pageMetadata(page);
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(await getPage('servicios'));
+}
 
 export default async function ServiciosPage() {
-  const contact = await getSiteContact();
+  const [page, contact, visit, services] = await Promise.all([
+    getPage('servicios'),
+    getSiteContact(),
+    getVisitUs('servicios'),
+    getServices(),
+  ]);
   return (
     <>
       <PageHeader title={page.title} description={page.description} image={page.image} breadcrumb={[{ label: page.label }]}>
@@ -32,7 +38,7 @@ export default async function ServiciosPage() {
       </PageHeader>
       <ServiceRows services={services} contact={contact} />
       <PromoBanner {...promo} contact={contact} />
-      <VisitUs contact={contact} />
+      <VisitUs {...visit} contact={contact} />
     </>
   );
 }

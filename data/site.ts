@@ -1,15 +1,11 @@
-// Static site data. Contact data (phone, WhatsApp, social) comes from TuPanel
-// (`client`) via getSiteContact() in lib/cms.ts; `contact` below is its
-// fallback. Name, address, hours and brands are not in TuPanel yet.
+// Static site data. Contact data (phone, WhatsApp, social, e-mail, address)
+// comes from TuPanel (`client`) via getSiteContact() in lib/cms.ts; `contact`
+// below is its fallback, field by field. Hours and brands are not in TuPanel yet.
 
 export const site = {
   name: 'Mundo Car',
   tagline: 'Equipamientos',
   url: 'https://mundocar.com.py',
-  address: 'Cerro Corá c/ Honorio González. Encarnación - Py',
-  /** Street only, for Schema.org PostalAddress (city/region/country live in lib/seo.ts). */
-  streetAddress: 'Cerro Corá c/ Honorio González',
-  mapsQuery: 'Cerro Corá y Honorio González, Encarnación, Paraguay',
   // TODO: real opening hours (section is hidden while null)
   hours: null as string | null,
   brands: ['Vonixx', 'Vintex', 'Voxer', 'Kojima'],
@@ -29,6 +25,17 @@ export type SiteContact = {
   /** wa.me URL */
   whatsapp: string;
   social: { facebook: string | null; instagram: string | null };
+  email: string | null;
+  address: {
+    street: string;
+    city: string;
+    region: string;
+    /** ISO 3166-1 alpha-2, for Schema.org. */
+    country: string;
+    countryName: string;
+  };
+  /** Exact pin for the map and Schema.org `geo`; null = the map searches the address text. */
+  geo: { lat: number; lng: number } | null;
 };
 
 export const contact: SiteContact = {
@@ -39,7 +46,35 @@ export const contact: SiteContact = {
     facebook: 'https://www.facebook.com/profile.php?id=61584039980807',
     instagram: 'https://www.instagram.com/mundocar_enc',
   },
+  email: null,
+  address: {
+    street: 'Cerro Corá c/ Honorio González',
+    city: 'Encarnación',
+    region: 'Itapúa',
+    country: 'PY',
+    countryName: 'Paraguay',
+  },
+  geo: { lat: -27.3337687, lng: -55.8604458 },
 };
+
+/** "Cerro Corá c/ Honorio González, Encarnación – Itapúa" */
+export function addressLine({ address: a }: Pick<SiteContact, 'address'>) {
+  return [a.street, [a.city, a.region].filter(Boolean).join(' – ')].filter(Boolean).join(', ');
+}
+
+/** Google Maps route to the shop (opens the maps app on phones). Coordinates when known, else the address. */
+export function directionsUrl(c: Pick<SiteContact, 'address' | 'geo'>) {
+  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(mapsQuery(c))}`;
+}
+
+/**
+ * Google Maps query: the coordinates when known (exact pin), otherwise the
+ * address text ("c/", con / casi, reads better to the geocoder as "y").
+ */
+export function mapsQuery({ address: a, geo }: Pick<SiteContact, 'address' | 'geo'>) {
+  if (geo) return `${geo.lat},${geo.lng}`;
+  return [a.street.replace(/\s+c\/\s*/i, ' y '), a.city, a.region, a.countryName].filter(Boolean).join(', ');
+}
 
 export function whatsappLink(c: Pick<SiteContact, 'whatsapp'>, message?: string) {
   return message ? `${c.whatsapp}?text=${encodeURIComponent(message)}` : c.whatsapp;

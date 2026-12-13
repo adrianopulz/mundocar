@@ -1,14 +1,15 @@
 import type { Metadata } from 'next';
 import { ContactSection } from '@/components/sections/ContactSection';
 import { PageHeader } from '@/components/sections/PageHeader';
-import { pageMetadata, pages } from '@/data/pages';
-import { getSiteContact } from '@/lib/cms';
+import { pageMetadata } from '@/data/pages';
+import { getPage, getSiteContact } from '@/lib/cms';
 
-const page = pages.contacto;
-export const metadata: Metadata = pageMetadata(page);
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata(await getPage('contacto'));
+}
 
 export default async function ContactoPage() {
-  const contact = await getSiteContact();
+  const [page, contact] = await Promise.all([getPage('contacto'), getSiteContact()]);
   return (
     <>
       <PageHeader title={page.title} description={page.description} image={page.image} breadcrumb={[{ label: page.label }]} />
