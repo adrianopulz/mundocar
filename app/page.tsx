@@ -78,8 +78,7 @@ export default function ComingSoon() {
         </h1>
         <div className="mt-6 max-w-2xl animate-fade-up space-y-3 text-[17px] leading-relaxed text-white/75" style={delay(380)}>
           <p>
-            Estamos preparando nuestro nuevo sitio web para atenderte mejor: vas a poder ver nuestros productos, consultar
-            precios y armar tu pedido con toda comodidad, desde donde estés.
+            Estamos preparando nuestro nuevo sitio web para brindarte una mejor atención y más comodidad.
           </p>
           <p>
             Acá vas a encontrar productos de estética automotriz, multimedias y accesorios. En nuestro taller realizamos
