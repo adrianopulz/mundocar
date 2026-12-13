@@ -9,7 +9,8 @@ export type HeroProps = {
   titleLead: string;
   titleBrand: string;
   subtitle: string;
-  cta: { label: string; href: string };
+  /** Null when TuPanel sends no link: only the WhatsApp button shows. */
+  cta: { label: string; href: string } | null;
   whatsappMessage: string;
   /** One or more photos; several rotate every ~5.5s. */
   images: HeroImage[];
@@ -64,11 +65,13 @@ export function Hero({
               </>
             )}
           </h1>
-          <p className="mt-6 max-w-md animate-fade-up text-xl leading-snug text-white/80 sm:text-2xl" style={delay(250)}>
-            {subtitle}
-          </p>
+          {subtitle && (
+            <p className="mt-6 max-w-md animate-fade-up text-xl leading-snug text-white/80 sm:text-2xl" style={delay(250)}>
+              {subtitle}
+            </p>
+          )}
           <div className="mt-9 flex animate-fade-up flex-wrap gap-3" style={delay(380)}>
-            <Button href={cta.href}>{cta.label}</Button>
+            {cta && <Button href={cta.href}>{cta.label}</Button>}
             <Button href={whatsappLink(contact, whatsappMessage)} variant="ghost" external>
               <WhatsappIcon className="size-5" /> Consultar
             </Button>

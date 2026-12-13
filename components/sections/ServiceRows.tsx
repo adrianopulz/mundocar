@@ -6,6 +6,7 @@ import type { Service } from '@/data/content';
 import { whatsappLink, type SiteContact } from '@/data/site';
 
 export function ServiceRows({ services, contact }: { services: Service[]; contact: SiteContact }) {
+  if (!services.length) return null;
   return (
     <section className="py-6">
       <Container className="flex flex-col gap-14 md:gap-24">

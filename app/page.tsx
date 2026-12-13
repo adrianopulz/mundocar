@@ -24,7 +24,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [contact, hero, featuredServices, recentWorks, featured, visit] = await Promise.all([
+  const [page, contact, hero, featuredServices, recentWorks, featured, visit] = await Promise.all([
+    getPage('home'),
     getSiteContact(),
     getHomeHero(),
     getHomeFeaturedServices(),
@@ -34,13 +35,16 @@ export default async function Home() {
   ]);
   return (
     <>
-      <Hero {...hero} contact={contact} />
+      {/* Sections from TuPanel render only when their paragraph exists. Without
+          the hero, the page still needs its single H1 (the node title is just
+          "Home", so the SEO title is used). */}
+      {hero ? <Hero {...hero} contact={contact} /> : <h1 className="sr-only">{page.seoTitle}</h1>}
       <BrandsStrip brands={site.brands} />
-      <ServicesGrid {...featuredServices} />
-      <WorksGallery {...recentWorks} facebook={contact.social.facebook} />
-      <FeaturedProducts {...featured} />
+      {featuredServices && <ServicesGrid {...featuredServices} />}
+      {recentWorks && <WorksGallery {...recentWorks} facebook={contact.social.facebook} />}
+      {featured && <FeaturedProducts {...featured} />}
       <PromoBanner {...promo} contact={contact} />
-      <VisitUs {...visit} contact={contact} />
+      {visit && <VisitUs {...visit} contact={contact} />}
     </>
   );
 }

@@ -28,6 +28,7 @@ Site institucional e catálogo da **Mundo Car Equipamientos** (accesorios, multi
 - Etapa 1 concluída: frontend estático completo (Home, Servicios, Productos + detalhe, Contacto), carrinho local → WhatsApp, SEO base.
 - Etapa 2 (em andamento, meta: produção 100% via TuPanel): integração seção a seção via `lib/cms.ts`.
   - Já dinâmico: contatos globais e endereço (`client` → `getSiteContact`); título e descrição do cabeçalho de Servicios/Productos/Contacto (`getPage`); na Home: Hero, Servicios más buscados, Trabajos recientes (bento), Productos destacados (`featured_products`); catálogo paginado no servidor (20 por página, busca/categoria/ordem pela API) e páginas de produto (`lib/products-api.ts`, tag `products`).
+  - Regra: com TuPanel configurado, ele é a fonte da verdade das seções integradas (paragraph ausente = seção some; TuPanel fora = build falha). Ver [docs/tupanel.md](docs/tupanel.md#fonte-da-verdade-seções-já-integradas).
   - Falta: banner de promoção, Visítanos (horário), campos de SEO e imagem nos nodes de página, deploy de produção.
   - Deploy: `coming-soon` (página de espera, descartável) no domínio; `dev` no netlify.app com `noindex` automático; `main` recebe a `dev` no lançamento ([docs/setup.md](docs/setup.md#6-deploy-netlify-e-página-de-espera)).
   - Webhook em `app/api/invalidate-cache`. A cada padrão novo, atualizar `docs/` e o skill `pulzlab-new-site` (modo "atualizar").

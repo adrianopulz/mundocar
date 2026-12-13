@@ -2,6 +2,14 @@
 // paragraphs). Pages read data through the getters below and always get the
 // local contract types back (data/*), so section components don't know where
 // the data came from. See docs/tupanel.md.
+//
+// Source of truth for integrated sections:
+// - TuPanel not configured (no TUPANEL_API_URL): static content from data/*,
+//   as a demo.
+// - TuPanel configured: TuPanel only. A missing paragraph hides its section
+//   (getter returns null / []); the static content is never mixed in.
+// - TuPanel configured but failing: getCmsSite throws. A build fails instead
+//   of shipping demo content; a live site keeps serving the last good cache.
 import 'server-only';
 import { cacheLife, cacheTag } from 'next/cache';
 import { getSiteData } from '@adrianopulz/next-cms-core/server';
@@ -112,8 +120,8 @@ export type CmsSite = {
 export const SITE_DATA_TAG = 'site-data';
 
 /**
- * Whole site payload, cached. Returns null when TuPanel is unreachable or not
- * configured, so every getter falls back to the static content.
+ * Whole site payload, cached. Null only when TuPanel is not configured (the
+ * getters then return the static demo content). A failed request throws.
  *
  * Caching is done only here ('use cache' + tag). The lib's own fetch cache is
  * turned off (`revalidate: 0`): it lands in .next/cache/fetch-cache, survives
@@ -124,12 +132,9 @@ export async function getCmsSite(): Promise<CmsSite | null> {
   cacheTag(SITE_DATA_TAG);
   cacheLife('hours');
   if (!hasTupanel()) return null;
-  try {
-    return (await getSiteData({ endpoint: tupanelApi('/site'), revalidate: 0 })) as CmsSite;
-  } catch (error) {
-    console.error('[cms] TuPanel request failed, using static content:', error);
-    return null;
-  }
+  const data = (await getSiteData({ endpoint: tupanelApi('/site'), revalidate: 0 })) as CmsSite | null;
+  if (!data?.pages) throw new Error('[cms] TuPanel /site returned no pages');
+  return data;
 }
 
 /**
@@ -177,36 +182,44 @@ function toImage(img: CmsImage) {
   return { src: url, alt: alt || `Trabajo realizado en el taller de ${site.name}, Encarnación` };
 }
 
-/** Home hero: TuPanel fields override the static ones; the rest stays static. */
-export async function getHomeHero(): Promise<HeroProps> {
+/**
+ * Home hero (`hero` paragraph). Content (title, subtitle, link, images) comes
+ * only from TuPanel; design labels (eyebrow, highlights, WhatsApp message)
+ * stay static. Without the paragraph or a title: null, and the page renders a
+ * visually hidden H1 instead.
+ */
+export async function getHomeHero(): Promise<HeroProps | null> {
   const cms = await getCmsSite();
-  const data = findComponent(cms?.pages.home, 'hero')?.data;
-  if (!data) return staticHero;
+  if (!cms) return staticHero;
+  const data = findComponent(cms.pages.home, 'hero')?.data;
+  const title = data?.title?.trim();
+  if (!data || !title) return null;
   return {
     ...staticHero,
-    ...(data.title ? splitBrand(data.title) : {}),
-    subtitle: data.subtitle || staticHero.subtitle,
-    cta: data.link?.url ? { href: data.link.url, label: data.link.text || staticHero.cta.label } : staticHero.cta,
-    images: data.images?.length ? data.images.map(toImage) : staticHero.images,
+    ...splitBrand(title),
+    subtitle: data.subtitle?.trim() || '',
+    cta: data.link?.url ? { href: data.link.url, label: data.link.text || staticHero.cta.label } : null,
+    images: (data.images ?? []).map(toImage),
   };
 }
 
 /**
  * Home "Servicios más buscados": `cards` paragraph, variation
  * `featured_services`. Cards without title, link or image are skipped; with no
- * valid card left, the static section is used.
+ * valid card left, null (section hidden).
  */
-export async function getHomeFeaturedServices(): Promise<ServicesSection> {
+export async function getHomeFeaturedServices(): Promise<ServicesSection | null> {
   const cms = await getCmsSite();
-  const data = findComponent(cms?.pages.home, 'cards', 'featured_services')?.data;
+  if (!cms) return staticFeaturedServices;
+  const data = findComponent(cms.pages.home, 'cards', 'featured_services')?.data;
   const cards: ServiceCard[] = (data?.cards ?? []).flatMap((card) =>
     card.title && card.link?.url && card.image
       ? [{ title: card.title, href: card.link.url, image: imageUrl(card.image) }]
       : [],
   );
-  if (!cards.length) return staticFeaturedServices;
+  if (!cards.length) return null;
   return {
-    title: data?.title || staticFeaturedServices.title,
+    title: data?.title?.trim() || staticFeaturedServices.title,
     text: htmlToText(data?.text),
     cards,
   };
@@ -215,11 +228,13 @@ export async function getHomeFeaturedServices(): Promise<ServicesSection> {
 /**
  * Home "Trabajos recientes": `cards` paragraph, variation `bento`. Card
  * `title` is the big name, `subtitle` the small label above it. Shapes come
- * from the position (BENTO_SHAPES): reorder in TuPanel to change them.
+ * from the position (BENTO_SHAPES): reorder in TuPanel to change them. No
+ * valid card: null (section hidden).
  */
-export async function getHomeRecentWorks(): Promise<WorksSection> {
+export async function getHomeRecentWorks(): Promise<WorksSection | null> {
   const cms = await getCmsSite();
-  const data = findComponent(cms?.pages.home, 'cards', 'bento')?.data;
+  if (!cms) return staticRecentWorks;
+  const data = findComponent(cms.pages.home, 'cards', 'bento')?.data;
   const works: Work[] = (data?.cards ?? [])
     .filter((card) => card.title && card.image)
     .map((card, i) => {
@@ -232,9 +247,9 @@ export async function getHomeRecentWorks(): Promise<WorksSection> {
         shape: BENTO_SHAPES[i % BENTO_SHAPES.length],
       };
     });
-  if (!works.length) return staticRecentWorks;
+  if (!works.length) return null;
   return {
-    title: data?.title || staticRecentWorks.title,
+    title: data?.title?.trim() || staticRecentWorks.title,
     text: htmlToText(data?.text),
     works,
   };
@@ -242,15 +257,17 @@ export async function getHomeRecentWorks(): Promise<WorksSection> {
 
 /**
  * "Visitanos en el taller": `text` paragraph with variation `visit_taller`, in
- * every page that shows the section (Home, Servicios). Each field falls back
- * to the static text.
+ * every page that shows the section (Home, Servicios). Without it: null
+ * (section hidden). Without a title, the default heading.
  */
-export async function getVisitUs(key: PageKey): Promise<VisitSection> {
+export async function getVisitUs(key: PageKey): Promise<VisitSection | null> {
   const cms = await getCmsSite();
-  const data = findComponent(cms?.pages[staticPages[key].slug], 'text', 'visit_taller')?.data;
+  if (!cms) return staticVisitUs;
+  const data = findComponent(cms.pages[staticPages[key].slug], 'text', 'visit_taller')?.data;
+  if (!data) return null;
   return {
-    title: data?.title?.trim() || staticVisitUs.title,
-    text: htmlToText(data?.text) || staticVisitUs.text,
+    title: data.title?.trim() || staticVisitUs.title,
+    text: htmlToText(data.text) || '',
   };
 }
 
@@ -258,12 +275,13 @@ export async function getVisitUs(key: PageKey): Promise<VisitSection> {
  * /servicios rows: one `banner` paragraph with variation `service` per
  * service, in page order. `subtitle` is the short chip label and the anchor
  * (`/servicios#<slug>`, Home cards link there); without it, the title.
- * Without any valid banner, the static list.
+ * Without any valid banner, an empty list (no chips, no rows).
  */
 export async function getServices(): Promise<Service[]> {
   const cms = await getCmsSite();
+  if (!cms) return staticServices;
   const used = new Map<string, number>();
-  const services = findComponents(cms?.pages[staticPages.servicios.slug], 'banner', 'service')
+  return findComponents(cms.pages[staticPages.servicios.slug], 'banner', 'service')
     .map(({ data }): Service | null => {
       const title = data.title?.trim();
       if (!title) return null;
@@ -284,7 +302,6 @@ export async function getServices(): Promise<Service[]> {
       };
     })
     .filter((s): s is Service => s !== null);
-  return services.length ? services : staticServices;
 }
 
 export type FeaturedProductsSection = { title: string; products: ProductCardData[] };
@@ -311,16 +328,17 @@ function toProductCard(p: CmsProductSummary): ProductCardData | null {
 
 /**
  * Home "Productos destacados": `featured_products` paragraph, a hand-picked
- * list of references to TuPanel products. No valid product = the catalog's
- * featured products.
+ * list of references to TuPanel products. Without the paragraph or a valid
+ * product: null (section hidden). Without TuPanel: the demo catalog's newest.
  */
-export async function getHomeFeaturedProducts(): Promise<FeaturedProductsSection> {
+export async function getHomeFeaturedProducts(): Promise<FeaturedProductsSection | null> {
+  const title = 'Productos destacados';
   const cms = await getCmsSite();
-  const data = findComponent(cms?.pages.home, 'featured_products')?.data;
-  const title = data?.title?.trim() || 'Productos destacados';
-  const refs = data?.products ?? [];
-  const products = refs.map(toProductCard).filter((p): p is ProductCardData => p !== null);
-  return { title, products: products.length ? products : await getFeaturedProducts(4) };
+  if (!cms) return { title, products: await getFeaturedProducts(4) };
+  const data = findComponent(cms.pages.home, 'featured_products')?.data;
+  const products = (data?.products ?? []).map(toProductCard).filter((p): p is ProductCardData => p !== null);
+  if (!products.length) return null;
+  return { title: data?.title?.trim() || title, products };
 }
 
 // ---------------------------------------------------------------------------

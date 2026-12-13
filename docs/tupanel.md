@@ -18,7 +18,20 @@ A migração vai **seção a seção**, sem big bang. O site continua no ar dura
 1. Criar o tipo de Paragraph no TuPanel e preencher o node da página.
 2. No site, converter o JSON do Paragraph para o **tipo que já existe** em `data/` (por exemplo, `HeroProps`). O componente não muda.
 3. Trocar a fonte na página, por exemplo de `hero` (estático) para `getHero()` (TuPanel).
-4. Se o TuPanel falhar ou a seção não existir, **cair para o dado estático** (opcional por seção) para o site não quebrar.
+4. Aplicar a **regra da fonte da verdade** (abaixo): com TuPanel configurado, paragraph ausente = seção não aparece.
+
+### Fonte da verdade (seções já integradas)
+
+| Situação | O que o site mostra |
+|---|---|
+| Sem `TUPANEL_API_URL` (dev local, skill, demo) | Conteúdo estático de `data/*` |
+| TuPanel configurado e respondendo | **Só o TuPanel.** Paragraph ausente ou sem item válido = a seção some (getter devolve `null` ou `[]`). Nunca mistura com o estático |
+| TuPanel configurado e falhando | `getCmsSite()` lança erro: o build falha em vez de publicar conteúdo de demo, e o site no ar segue com a última cópia boa do cache |
+
+- Seções ainda **não integradas** (no Mundo Car: banner de promoção, faixa de marcas) continuam estáticas até serem integradas ou removidas antes do go-live.
+- Rótulos de design (eyebrow e destaques do Hero, botões "Consultar"/"Ver todos", título padrão quando o paragraph vem sem `title`) continuam no código: não são conteúdo.
+- `client` e páginas são exceção: cada campo vazio cai para o valor de `data/site.ts`/`data/pages.ts`, porque são dados globais e estruturais, não seções.
+- **Um `<h1>` por página mesmo sem seções:** sem o `hero`, a Home renderiza um `<h1 class="sr-only">` com o título de SEO.
 5. Rodar `npm run build` + `npm run seo:check` (o `<h1>`, os textos e o JSON-LD precisam continuar no HTML inicial).
 
 Ordem prevista no Mundo Car:
@@ -38,11 +51,9 @@ export async function getCmsSite(): Promise<CmsSite | null> {
   'use cache';
   cacheTag('site-data');   // mesma tag que o TuPanel manda invalidar
   cacheLife('hours');
-  try {
-    return (await getSiteData({ revalidate: 0 })) as CmsSite;  // sem cache de fetch
-  } catch {
-    return null;           // TuPanel fora do ar → getters usam o conteúdo estático
-  }
+  if (!hasTupanel()) return null;  // sem TuPanel → getters usam o conteúdo estático (demo)
+  // sem cache de fetch; erro sobe (build falha, site no ar mantém o cache)
+  return (await getSiteData({ endpoint: tupanelApi('/site'), revalidate: 0 })) as CmsSite;
 }
 ```
 
@@ -128,18 +139,18 @@ Header `X-TuPanel-Key: <API_KEY>`. Uma chamada traz o cliente e **todas as pági
 No site, isso vira `lib/cms.ts`:
 - `getCmsSite()`: a chamada cacheada, com tag `site-data`;
 - os tipos `CmsSite` / `CmsPage` / `CmsComponent`;
-- um getter por seção (`getHomeHero()`, `getHomeFeaturedServices()`, …), que devolve o tipo local já mesclado com o estático;
+- um getter por seção (`getHomeHero()`, `getHomeFeaturedServices()`, …), que devolve o tipo local, ou `null`/`[]` quando a seção não veio do TuPanel (ver "Fonte da verdade");
 - `htmlToText()`: textos de rich text do TuPanel (`"<p>…</p>\n"`) usados como linha curta viram texto puro;
 - `findComponent(page, type, variation?)`: uma página pode ter vários paragraphs do mesmo tipo (ex.: vários `cards`), e o `variation` separa um do outro.
 
 | Seção | Paragraph | Campos usados | Continua estático |
 |---|---|---|---|
-| Hero da Home | `hero` | `title` (se terminar com o nome do site, o nome ganha destaque), `subtitle`, `link`, `images` (várias imagens se alternam com fade a cada 5,5s) | eyebrow, mensagem do WhatsApp, destaques |
-| Servicios más buscados (Home) | `cards`, `variation: featured_services` | `title`, `text` (opcional, abaixo do título), `cards[].title`, `cards[].link.url`, `cards[].image`. Card sem título, link ou imagem é ignorado | botão "Más servicios" |
-| Trabajos recientes (Home) | `cards`, `variation: bento` | `title`, `text` (HTML vira texto puro), `cards[].title` (nome grande), `cards[].subtitle` (etiqueta verde acima), `cards[].image` (`url` + `alt`). O formato vem da **posição**: 1º alto, 2º largo, 3º alto, 4º e 5º normais (ordem do grid 4×2). Para mudar o formato, reordene no TuPanel | botão "Ver más trabajos" (Facebook) |
-| Productos destacados (Home) | `featured_products` (referências a produtos do TuPanel, escolhidos à mão) | `title` (vazio = "Productos destacados"), `products[]`: `title`, `slug` (→ `/productos/<slug>`), `image {url, alt}`, `brand.name`, `price` (string decimal, `"1750000.00"`), `is_dolar` (preço em US$). Produto sem título, slug ou imagem é ignorado (aviso `[cms]`). Nenhum válido = destacados do catálogo. A página de detalhe depende do endpoint de produtos | botões "Ver todos" |
-| Visitanos en el taller (Home e Servicios) | `text`, `variation: visit_taller` (um em cada página que mostra a seção) | `title`, `text` (HTML vira texto puro). `getVisitUs(pageKey)`; cada campo vazio cai para o estático | endereço/telefone/WhatsApp vêm do `client`; botão "Cómo llegar" abre a rota no Google Maps (`directionsUrl()`: coordenadas ou endereço) |
-| Lista de serviços (/servicios) | `banner`, `variation: service`, um paragraph por serviço, na ordem da página | `title`, `subtitle` (rótulo curto do atalho e âncora `#<slug>`; vazio = título), `text` (HTML → texto), `image {url, alt}` (sem imagem = linha só de texto), `link` (botão extra opcional). `getServices()`; nenhum válido = lista estática. Âncoras repetidas ganham `-2` | botão "Consultar" (WhatsApp) |
+| Hero da Home | `hero` | `title` (obrigatório; se terminar com o nome do site, o nome ganha destaque), `subtitle`, `link` (vazio = só o botão do WhatsApp), `images` (várias imagens se alternam com fade a cada 5,5s). Sem paragraph ou título = sem Hero e `<h1>` oculto | eyebrow, mensagem do WhatsApp, destaques |
+| Servicios más buscados (Home) | `cards`, `variation: featured_services` | `title`, `text` (opcional, abaixo do título), `cards[].title`, `cards[].link.url`, `cards[].image`. Card sem título, link ou imagem é ignorado; nenhum válido = seção some | botão "Más servicios" |
+| Trabajos recientes (Home) | `cards`, `variation: bento` | `title`, `text` (HTML vira texto puro), `cards[].title` (nome grande), `cards[].subtitle` (etiqueta verde acima), `cards[].image` (`url` + `alt`). O formato vem da **posição**: 1º alto, 2º largo, 3º alto, 4º e 5º normais (ordem do grid 4×2). Para mudar o formato, reordene no TuPanel. Nenhum card válido = seção some | botão "Ver más trabajos" (Facebook) |
+| Productos destacados (Home) | `featured_products` (referências a produtos do TuPanel, escolhidos à mão) | `title` (vazio = "Productos destacados"), `products[]`: `title`, `slug` (→ `/productos/<slug>`), `image {url, alt}`, `brand.name`, `price` (string decimal, `"1750000.00"`), `is_dolar` (preço em US$). Produto sem título, slug ou imagem é ignorado (aviso `[cms]`). Nenhum válido = seção some (sem TuPanel: os mais novos do catálogo simulado). A página de detalhe depende do endpoint de produtos | botões "Ver todos" |
+| Visitanos en el taller (Home e Servicios) | `text`, `variation: visit_taller` (um em cada página que mostra a seção) | `title`, `text` (HTML vira texto puro). `getVisitUs(pageKey)`; sem paragraph = seção some; sem `title` = título padrão | endereço/telefone/WhatsApp vêm do `client`; botão "Cómo llegar" abre a rota no Google Maps (`directionsUrl()`: coordenadas ou endereço) |
+| Lista de serviços (/servicios) | `banner`, `variation: service`, um paragraph por serviço, na ordem da página | `title`, `subtitle` (rótulo curto do atalho e âncora `#<slug>`; vazio = título), `text` (HTML → texto), `image {url, alt}` (sem imagem = linha só de texto), `link` (botão extra opcional). `getServices()`; nenhum válido = sem atalhos e sem linhas (o resto da página continua). Âncoras repetidas ganham `-2` | botão "Consultar" (WhatsApp) |
 
 #### Produtos referenciados em paragraphs (`CmsProductSummary`)
 

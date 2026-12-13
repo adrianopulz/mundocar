@@ -15,7 +15,7 @@ export function VisitUs({ title, text, contact }: VisitSection & { contact: Site
             <div className="grid gap-10 md:grid-cols-[1.2fr_1fr] md:items-center">
               <div>
                 <h2 className="text-3xl font-medium sm:text-4xl">{title}</h2>
-                <p className="mt-4 max-w-md text-lg text-white/75">{text}</p>
+                {text && <p className="mt-4 max-w-md text-lg text-white/75">{text}</p>}
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Button href={whatsappLink(contact, '¡Hola Mundo Car! Quiero agendar una visita al taller.')} variant="cta" external>
                     <WhatsappIcon className="size-5" /> Agendar por WhatsApp
