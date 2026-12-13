@@ -11,6 +11,10 @@ Este é o padrão consolidado nos sites pulzlab e sifenfacil e aplicado aqui. To
   - Com `cacheComponents`, use `'use cache'` + `cacheLife`.
 - Conteúdo principal (H1, textos, produtos, FAQ) presente **no HTML inicial**, sem depender de JS. Filtros client-side usam um fallback com a lista completa.
 
+**Ambientes de teste fora do Google**
+- `next.config.ts` manda `X-Robots-Tag: noindex, nofollow` em qualquer host que não seja o domínio de produção (`PRODUCTION_HOST`, com e sem `www`): deploys de branch no netlify.app, previews e localhost. É por host, não por variável, então não tem como esquecer ligado no lançamento.
+- Depois de cada deploy, confira: `curl -sI https://<deploy-de-teste>/ | grep -i x-robots` deve mostrar o `noindex`; no domínio de produção, nada.
+
 **Canonical e metadata**
 - O layout raiz **não** define `alternates.canonical`, senão todas as páginas herdam `/`.
 - Cada página usa `buildMetadata({ path, title, description, image })`. A função devolve canonical, Open Graph completo e Twitter Card.
@@ -43,7 +47,7 @@ npm run start -- -p 3123 &
 npm run seo:check -- http://localhost:3123
 ```
 
-O `seo:check` percorre o sitemap e valida:
+O `seo:check` percorre o sitemap e valida (contra um domínio real, também confere que não há `X-Robots-Tag: noindex`):
 - status 200 e um único `<h1>`;
 - tamanho do title e da description;
 - canonical igual à própria URL;

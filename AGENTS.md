@@ -29,6 +29,7 @@ Site institucional e catálogo da **Mundo Car Equipamientos** (accesorios, multi
 - Etapa 2 (em andamento, meta: produção 100% via TuPanel): integração seção a seção via `lib/cms.ts`.
   - Já dinâmico: contatos globais (`client` → `getSiteContact`), e na Home: Hero, Servicios más buscados, Trabajos recientes (bento), Productos destacados.
   - Falta: banner de promoção, Visítanos, páginas Servicios/Productos/Contacto (nodes + SEO), endpoint de produtos (catálogo ainda em `data/catalog-mock.ts`), deploy de produção.
+  - Deploy: `coming-soon` (página de espera, descartável) no domínio; `dev` no netlify.app com `noindex` automático; `main` recebe a `dev` no lançamento ([docs/setup.md](docs/setup.md#6-deploy-netlify-e-página-de-espera)).
   - Webhook em `app/api/invalidate-cache`. A cada padrão novo, atualizar `docs/` e o skill `pulzlab-new-site` (modo "atualizar").
 - Pendências do cliente: horário, preços reais, textos dos serviços, fotos originais (arquivos `audi-q5-*`/`g700-*` são recortes de baixa resolução), logo vetorial.
 

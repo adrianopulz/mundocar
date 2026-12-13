@@ -74,3 +74,17 @@ const nextConfig: NextConfig = {
 ```
 
 Imagens remotas (do TuPanel) entram em `images.remotePatterns` no formato **objeto** (`{ protocol, hostname, pathname }`). Com `new URL('...')`, a busca vira vazia e o Next rejeita URLs com query string (erro 400 "url parameter is not allowed").
+
+## 6. Deploy (Netlify) e página de espera
+
+| Branch | Onde roda | Para quê |
+|---|---|---|
+| `coming-soon` | domínio de produção (mundocar.com.py), como *production branch* do Netlify | Página de espera com SEO, até o lançamento. **Descartável: nunca é mesclada.** |
+| `dev` | *branch deploy* no netlify.app | Site completo para validar com o cliente (`noindex` automático fora do domínio de produção) |
+| `main` | (vazia de uso até o lançamento) | Recebe a `dev` no lançamento |
+
+- A `coming-soon` não usa TuPanel nem o pacote privado: o deploy dela não precisa de variáveis. A `dev` precisa de `API_SITE_ENDPOINT`, `API_KEY` (TuPanel **online**, não o ddev) e `GITHUB_TOKEN`.
+- Search Console: verificar o domínio por **DNS (TXT)**, para a verificação sobreviver à troca de branch.
+- **Lançamento:** merge `dev` → `main`; no Netlify, *production branch* `coming-soon` → `main`; cadastrar as variáveis de produção; `npm run seo:check -- https://mundocar.com.py`; reenviar o sitemap no Search Console. As URLs continuam as mesmas (`/` não muda, o sitemap só cresce).
+- O Netlify não é adaptador verificado do Next 16 (ver `node_modules/next/dist/docs/app/getting-started/deploying.md`). Teste no deploy da `dev`: `cacheComponents`, imagens do TuPanel, webhook de invalidação e o cabeçalho `X-Robots-Tag`. Se algo falhar, a Vercel é a alternativa sem surpresas.
+

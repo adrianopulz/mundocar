@@ -7,6 +7,7 @@
 // For every URL in /sitemap.xml it checks: status 200, one <h1>, <title> and
 // meta description length, canonical = the page's own URL, full Open Graph,
 // valid JSON-LD, and no noindex / localhost / staging leftovers in the HTML.
+// Against a real domain it also checks the X-Robots-Tag header.
 // Exits with code 1 when any check fails.
 
 const base = (process.argv[2] ?? 'http://localhost:3123').replace(/\/$/, '');
@@ -19,8 +20,12 @@ const meta = (html, attr, name) =>
 
 async function get(url) {
   const res = await fetch(url, { redirect: 'manual' });
-  return { status: res.status, text: await res.text() };
+  return { status: res.status, text: await res.text(), robotsHeader: res.headers.get('x-robots-tag') ?? '' };
 }
+
+// Non-production hosts get `X-Robots-Tag: noindex` on purpose (next.config.ts),
+// so the header is only checked when testing a real domain.
+const isLocal = /localhost|127\.0\.0\.1/.test(base);
 
 const robots = await get(`${base}/robots.txt`);
 const sitemap = await get(`${base}/sitemap.xml`);
@@ -43,7 +48,7 @@ report(!/Disallow: \/\s*$/m.test(robots.text), 'does not block the whole site');
 
 for (const url of siteUrls) {
   const path = url.slice(origin.length) || '/';
-  const { status, text: html } = await get(base + path);
+  const { status, text: html, robotsHeader } = await get(base + path);
   console.log(`\n${path} (${status})`);
   report(status === 200, 'status 200');
   if (status !== 200) continue;
@@ -71,6 +76,7 @@ for (const url of siteUrls) {
     }
   }
   report(!/<meta name="robots" content="[^"]*noindex/.test(html), 'no noindex');
+  if (!isLocal) report(!/noindex/i.test(robotsHeader), `no X-Robots-Tag noindex${robotsHeader ? ` (got "${robotsHeader}")` : ''}`);
   const leaks = [...new Set([...html.matchAll(/https?:\/\/[^"'\s<>)]+/g)].map((m) => m[0]).filter((u) => STAGING.test(u)))];
   report(leaks.length === 0, leaks.length ? `staging/local URLs: ${leaks.slice(0, 3).join(', ')}` : 'no staging/local URLs');
 }

@@ -7,7 +7,21 @@ const cmsUrl = process.env.API_SITE_ENDPOINT ? new URL(process.env.API_SITE_ENDP
 // ddev hosts resolve to 127.0.0.1; Next refuses to optimize local IPs unless allowed.
 const cmsIsLocal = cmsUrl?.hostname.endsWith(".ddev.site") ?? false;
 
+// Only the production domain may be indexed. Any other host (netlify.app
+// branch deploys, previews, localhost) gets `X-Robots-Tag: noindex`, so test
+// deploys never compete with the real site in Google.
+const PRODUCTION_HOST = String.raw`(www\.)?mundocar\.com\.py`;
+
 const nextConfig: NextConfig = {
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        missing: [{ type: "host", value: PRODUCTION_HOST }],
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+    ];
+  },
   experimental: {
     agentFeedback: true,
   },
