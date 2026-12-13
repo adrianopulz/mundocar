@@ -1,6 +1,5 @@
-// Static site data. Contact data (phone, WhatsApp, social) comes from TuPanel
-// (`client`) via getSiteContact() in lib/cms.ts; `contact` below is its
-// fallback. Name, address, hours and brands are not in TuPanel yet.
+// Coming-soon branch: static data only (no TuPanel). The full site lives in
+// the `dev` branch.
 
 export const site = {
   name: 'Mundo Car',
@@ -15,14 +14,7 @@ export const site = {
   brands: ['Vonixx', 'Vintex', 'Voxer', 'Kojima'],
 };
 
-export const menuItems = [
-  { label: 'Inicio', href: '/' },
-  { label: 'Servicios', href: '/servicios' },
-  { label: 'Productos', href: '/productos' },
-  { label: 'Contacto', href: '/contacto' },
-] as const;
-
-/** Contact channels: from TuPanel `client`, with `contact` as fallback. */
+/** Contact channels. */
 export type SiteContact = {
   phoneDisplay: string;
   phoneE164: string;

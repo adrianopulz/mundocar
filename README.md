@@ -1,20 +1,9 @@
-# Mundo Car
+# Mundo Car — página de espera
 
-Site da **Mundo Car Equipamientos** (Encarnación, Paraguay) — Next.js 16 + TuPanel.
+Branch `coming-soon`: página de espera publicada em https://mundocar.com.py até o lançamento do site completo (branch `dev`). Ver [AGENTS.md](AGENTS.md).
 
 ```bash
 nvm use
-npm install          # requer GITHUB_TOKEN (pacote privado @adrianopulz/next-cms-core)
-cp .env.example .env.local   # preencher: docs/setup.md
+npm install
 npm run dev
 ```
-
-Documentação:
-
-- [docs/setup.md](docs/setup.md) — ambiente, pacote privado, variáveis, comandos
-- [docs/architecture.md](docs/architecture.md) — estrutura e convenções
-- [docs/tupanel.md](docs/tupanel.md) — integração com o CMS
-- [docs/seo.md](docs/seo.md) — regras de SEO e validação
-- [docs/new-site.md](docs/new-site.md) — checklist para um novo site neste padrão
-
-Instruções para agentes de IA: [AGENTS.md](AGENTS.md).

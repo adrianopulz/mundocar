@@ -10,7 +10,6 @@
 //   if the page shows "Consultar precio").
 import type { Metadata } from 'next';
 import { site, type SiteContact } from '@/data/site';
-import type { CatalogProduct } from '@/lib/catalog';
 
 export const SITE_URL = site.url;
 export const LOCALE = 'es_PY';
@@ -19,7 +18,7 @@ export const DEFAULT_TITLE = 'Mundo Car | Accesorios para tu auto en Encarnació
 export const DEFAULT_DESCRIPTION =
   'Multimedia, iluminación LED, accesorios y estética automotriz en Encarnación, Paraguay. Productos de las mejores marcas e instalación en nuestro taller.';
 
-/** 1200×630, generated from the hero photo + logo (public/og-image.jpg). */
+/** 1200×630 (public/og-image.jpg). */
 export const DEFAULT_OG_IMAGE = {
   url: '/og-image.jpg',
   width: 1200,
@@ -136,48 +135,5 @@ export function siteJsonLd(contact: SiteContact) {
         creator: PULZLAB_ORG,
       },
     ],
-  };
-}
-
-export type BreadcrumbItem = { label: string; href?: string };
-
-/** BreadcrumbList for the visible breadcrumb. The last item (current page) has no `item` URL. */
-export function breadcrumbJsonLd(items: BreadcrumbItem[]) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: items.map((c, i) => ({
-      '@type': 'ListItem',
-      position: i + 1,
-      name: c.label,
-      ...(c.href && i < items.length - 1 ? { item: absoluteUrl(c.href) } : {}),
-    })),
-  };
-}
-
-/** Product page. `offers` only when the page shows a price. */
-export function productJsonLd(product: CatalogProduct) {
-  const url = absoluteUrl(`/productos/${product.slug}`);
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    '@id': `${url}#product`,
-    name: product.name,
-    description: product.summary,
-    image: product.images.map(absoluteUrl),
-    brand: { '@type': 'Brand', name: product.brand },
-    category: product.category,
-    url,
-    ...(product.price
-      ? {
-          offers: {
-            '@type': 'Offer',
-            url,
-            price: product.price,
-            priceCurrency: 'PYG',
-            seller: { '@id': BUSINESS_ID },
-          },
-        }
-      : {}),
   };
 }

@@ -1,36 +1,21 @@
-# Mundo Car — site PulzLab + TuPanel
+# Mundo Car — página de espera (branch `coming-soon`)
 
-Site institucional e catálogo da **Mundo Car Equipamientos** (accesorios, multimedia, LED y estética automotriz — Encarnación, Paraguay). Projeto **piloto** do padrão de sites PulzLab conectados ao CMS **TuPanel**: a estrutura e as regras daqui servem de base para os próximos sites.
+Esta branch publica só a **página de espera** em https://mundocar.com.py enquanto o site completo é validado. **Ela nunca é mesclada:** o site completo vive na `dev` (deploy de validação no Netlify) e vai para a `main` no lançamento.
 
-## Leia antes de mudar algo
+## Lançamento
 
-| Tema | Documento |
-|---|---|
-| Ambiente, Node, pacote privado, variáveis, comandos | [docs/setup.md](docs/setup.md) |
-| Pastas, convenções, Next 16 + `cacheComponents`, design system | [docs/architecture.md](docs/architecture.md) |
-| Modelo TuPanel (node por página, paragraph por seção, produtos) e como integrar | [docs/tupanel.md](docs/tupanel.md) |
-| Regras de SEO e Definition of Done | [docs/seo.md](docs/seo.md) |
-| Site novo neste padrão (skill `pulzlab-new-site`) | [docs/new-site.md](docs/new-site.md) |
+1. Merge `dev` → `main`.
+2. No Netlify: *Production branch* `coming-soon` → `main` e cadastrar as variáveis do site completo (`API_SITE_ENDPOINT`, `API_KEY`, `GITHUB_TOKEN`).
+3. Rodar `npm run seo:check -- https://mundocar.com.py` e reenviar o sitemap no Search Console.
 
-## Regras essenciais
+## O que tem aqui
 
-- **Next 16 com `cacheComponents`**: dados são dinâmicos por padrão — cache explícito com `'use cache'` + `cacheLife`/`cacheTag`. Consulte `node_modules/next/dist/docs/` antes de usar uma API.
-- **Server Components por padrão**; `'use client'` só para ilhas interativas (menu, carrinho, filtros, galeria). Componentes de seção recebem dados por props e não buscam nada.
-- **Tipos em `data/*` são o contrato** com o TuPanel. Ao integrar, adapte o JSON para o tipo existente — o componente não muda. Pontos de troca: `lib/catalog.ts` (produtos), `data/pages.ts` (páginas/SEO), `data/content.ts` (seções), `data/site.ts` (globais).
-- **SEO**: metadata só via `buildMetadata` (`lib/seo.ts`), nunca canonical no layout; 1 `<h1>` por página; JSON-LD via `<JsonLd>`. Toda mudança em páginas termina com `npm run build` + `npm run seo:check`.
-- **Idioma**: textos do site em espanhol do Paraguai (voseo), preços em guaraníes (`formatGs`); comentários de código em inglês; docs em português.
-- **Cores**: texto branco só sobre `brand-strong`/`brand-stronger`; sobre `cta` (verde) o texto é preto (contraste AA).
-- **Imagens de produto** vêm de fornecedor com fundo branco: ficam em tile claro com `mix-blend-multiply`, não exigem PNG transparente.
-- **Git**: não commitar `.env*`; commits só quando pedido, em branch (não na `main`).
+- `app/page.tsx`: logo com halo de LED, WhatsApp, redes, endereço e crédito PulzLab. Qualquer outra URL dá 404.
+- SEO completo para já indexar o domínio: mesmo title/description da futura home (`lib/seo.ts`), OG, JSON-LD do negócio (`siteJsonLd`), `robots.txt` e `sitemap.xml` só com `/`.
+- Sem TuPanel e sem o pacote privado: contatos fixos em `data/site.ts`. O deploy não precisa de variáveis de ambiente.
+- Search Console: verificar o domínio por **DNS (TXT)**, para a verificação sobreviver à troca de branch no lançamento.
 
-## Estado atual
-
-- Etapa 1 concluída: frontend estático completo (Home, Servicios, Productos + detalhe, Contacto), carrinho local → WhatsApp, SEO base.
-- Etapa 2 (em andamento, meta: produção 100% via TuPanel): integração seção a seção via `lib/cms.ts`.
-  - Já dinâmico: contatos globais (`client` → `getSiteContact`), e na Home: Hero, Servicios más buscados, Trabajos recientes (bento), Productos destacados.
-  - Falta: banner de promoção, Visítanos, páginas Servicios/Productos/Contacto (nodes + SEO), endpoint de produtos (catálogo ainda em `data/catalog-mock.ts`), deploy de produção.
-  - Webhook em `app/api/invalidate-cache`. A cada padrão novo, atualizar `docs/` e o skill `pulzlab-new-site` (modo "atualizar").
-- Pendências do cliente: horário, preços reais, textos dos serviços, fotos originais (arquivos `audi-q5-*`/`g700-*` são recortes de baixa resolução), logo vetorial.
+Mudou algo? `npm run build` + `npm run start -- -p 3123` + `npm run seo:check -- http://localhost:3123`. Textos em espanhol do Paraguai (voseo), comentários de código em inglês, docs em português.
 
 <!-- Os blocos abaixo são mantidos pelo `next dev`: não editar à mão. -->
 

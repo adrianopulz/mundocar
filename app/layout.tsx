@@ -1,12 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Exo_2, Montserrat } from 'next/font/google';
-import { Header } from '@/components/layout/Header';
-import { Footer } from '@/components/layout/Footer';
-import { WhatsappFloat } from '@/components/layout/WhatsappFloat';
-import { CartDrawer } from '@/components/cart/CartDrawer';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { site } from '@/data/site';
-import { getSiteContact } from '@/lib/cms';
+import { contact, site } from '@/data/site';
 import { DEFAULT_DESCRIPTION, DEFAULT_OG_IMAGE, DEFAULT_TITLE, LOCALE, siteJsonLd } from '@/lib/seo';
 import './globals.css';
 
@@ -57,17 +52,12 @@ export const viewport: Viewport = {
   themeColor: '#000000',
 };
 
-export default async function RootLayout({ children }: LayoutProps<'/'>) {
-  const contact = await getSiteContact();
+export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang="es-PY" className={`${montserrat.variable} ${exo.variable}`}>
       <body className="flex min-h-screen flex-col overflow-x-hidden font-sans font-light">
         <JsonLd data={siteJsonLd(contact)} />
-        <Header contact={contact} />
-        <main className="flex-1">{children}</main>
-        <Footer contact={contact} />
-        <WhatsappFloat contact={contact} />
-        <CartDrawer contact={contact} />
+        {children}
       </body>
     </html>
   );
