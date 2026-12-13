@@ -141,11 +141,15 @@ Mesmo host e mesma `X-TuPanel-Key` do endpoint principal (derivados de `API_SITE
 
 | Endpoint | Traz | Notas |
 |---|---|---|
-| `GET /api/products/list?page=&limit=` | `id`, `title`, `slug`, `category {id, name}`, `brand {id, name}`, `image` (string) | `meta {page, limit, total}`; `limit` máx. 100. Filtros `category=<tid>`, `brand=<tid>`, `q=`. **Sem preço, estoque nem alt** |
-| `GET /api/product?slug=<slug>` | `price` (string decimal ou `null`), `is_dolar`, `out_of_stock`, `short_description`, `description` (HTML), `key_features[]`, `specifications[] {title, text}`, `images[]`, `sku`, `components[]` | Slug inexistente = **422** |
+| `GET /api/products/list?page=&limit=` | `id`, `title`, `slug`, `category {id, name}`, `brand {id, name}`, `price`, `is_dolar`, `out_of_stock`, `short_description`, `changed`, `image {url, alt}` | `meta {page, limit, total}`; `limit` máx. 100. Filtros `category=<tid>`, `brand=<tid>`, `q=` |
+| `GET /api/product?slug=<slug>` | o mesmo + `description` (HTML), `key_features[]`, `specifications[] {title, text}`, `images[] {url, alt}`, `sku`, `components[]` | Slug inexistente = 404 |
 | `GET /api/product-categories`, `/api/product-brands` | `[{tid, name}]` | Não usados: as categorias saem dos próprios produtos |
 
-Como a lista não tem preço, `fetchTuPanelProducts()` busca a lista inteira (todas as páginas) e o detalhe de cada item em paralelo. Tudo fica num único cache: `getProducts()` em `lib/catalog.ts`, com `'use cache'`, `cacheTag('products')` e `cacheLife('hours')`. `getProduct(slug)`, os relacionados, o catálogo e o sitemap usam esse cache. Mapeamento para `CatalogProduct`:
+Dois caches, os dois com a tag `products` (`'use cache'` + `cacheLife('hours')`, em `lib/catalog.ts`):
+- `getProducts()` usa **só a lista** (todas as páginas): catálogo, cards, relacionados, sitemap e `generateStaticParams`. Os itens têm `description: []`.
+- `getProduct(slug)` usa **o detalhe**: a página do produto (descrição, características, especificações, galeria). 404 do TuPanel = página "não encontrada".
+
+Mapeamento para `CatalogProduct`:
 
 | API | `CatalogProduct` |
 |---|---|
@@ -153,12 +157,12 @@ Como a lista não tem preço, `fetchTuPanelProducts()` busca a lista inteira (to
 | `price` (`"1750000.00"`, `null`) | `price` (número; `null`/0 = "Consultar precio" e sem `offers` no JSON-LD) |
 | `is_dolar` | `currency: 'USD'` → `US$ 1.750`; no carrinho vai como "consultar precio" |
 | `out_of_stock` | `outOfStock`: selo "Sin stock", sem botão de carrinho (só WhatsApp); JSON-LD `availability` |
-| `short_description` | `summary` (sem ela, o 1º parágrafo da descrição) |
-| `description` (HTML) | `description[]`, um texto por `<p>` |
-| `key_features`, `specifications` | `features`, `specs {label, value}` |
-| `images[]` | `images` (alt = nome do produto) |
+| `short_description` | `summary` (no detalhe, sem ela, o 1º parágrafo da descrição) |
+| `changed` | `updatedAt` → `lastModified` no sitemap |
+| `image` / `images[]` (`{url, alt}`) | `images`, `imageAlt` (alt da imagem principal; vazio = nome do produto) |
+| `description` (HTML), `key_features`, `specifications` | `description[]` (um texto por `<p>`), `features`, `specs {label, value}` |
 
-- Produto sem slug, título ou imagem é ignorado (aviso `[products]` no log). Detalhe que falha também.
+- Produto sem slug, título ou imagem é ignorado (aviso `[products]` no log).
 - **Se a lista falhar, `getProducts()` lança erro:** o build falha em vez de publicar um catálogo vazio, e o site no ar continua com a última cópia boa. Sem `API_SITE_ENDPOINT`, usa o catálogo simulado (`data/catalog-mock.ts`).
 - `<title>` do produto: `productTitle()` em `lib/seo.ts` acrescenta marca e cidade quando o nome é curto (30–65 caracteres).
 - Webhook: ao salvar um produto, o TuPanel deve mandar `{"tags": ["products"]}` para `/api/invalidate-cache`.
@@ -173,11 +177,11 @@ Como a lista não tem preço, `fetchTuPanelProducts()` busca a lista inteira (to
 
 ### Problemas encontrados na API (corrigir no TuPanel)
 
-- [ ] `/api/products/list` sem `price`, `is_dolar`, `out_of_stock` e `short_description`: o site precisa buscar o detalhe de cada produto. Com esses campos na lista, o detalhe só seria necessário na página do produto.
-- [ ] `/api/product` com slug inexistente responde 422; o esperado é 404. `?id=` responde 400.
-- [ ] Produtos sem `changed` (data de alteração): o sitemap usa uma data fixa.
-- [ ] Imagens do produto sem alt (`images[]` são strings).
-- [ ] Dados: Tryon 240ml está com a marca Kojima (é Vonixx); categoria "Iluminacion LED" sem acento; alt "R4 Kokima".
+- [x] `/api/products/list` agora traz `price`, `is_dolar`, `out_of_stock`, `short_description`, `changed` e `image {url, alt}`: o catálogo não busca mais o detalhe de cada produto.
+- [x] Slug inexistente responde 404. (`?id=` ainda responde 400, mas o site usa só `slug`.)
+- [x] `changed` nos produtos → `lastmod` do sitemap.
+- [x] Imagens com alt.
+- [ ] Dados: categoria "Iluminacion LED" sem acento; alt "R4 Kokima"; alt do Blend diz "500ml" (o produto é 240ml). ~~Tryon com marca Kojima~~ corrigido.
 
 - [ ] A página **Contacto** vem com `slug: null` e chave `""` em `pages`: falta o alias/slug no node.
 - [x] As imagens vêm como `{ "url", "alt" }`. Preencha o alt como uma frase descritiva em espanhol (o que aparece + onde), não só o nome do produto ou do carro.

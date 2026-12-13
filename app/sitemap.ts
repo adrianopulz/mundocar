@@ -6,7 +6,7 @@ import { absoluteUrl } from '@/lib/seo';
 
 // Fixed date for static pages: a `new Date()` here would change on every build
 // and Google stops trusting <lastmod>. Bump it when page content really changes.
-// With TuPanel, use each node's / product's `changed` date instead.
+// Products use TuPanel's `changed` date (see below).
 const STATIC_LAST_MODIFIED = '2026-12-10';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -24,7 +24,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...products.map((p) => ({
       url: absoluteUrl(`/productos/${p.slug}`),
-      lastModified: STATIC_LAST_MODIFIED,
+      // TuPanel `changed`; the mock catalog has none.
+      lastModified: p.updatedAt ?? STATIC_LAST_MODIFIED,
       changeFrequency: 'weekly' as const,
       priority: 0.6,
     })),

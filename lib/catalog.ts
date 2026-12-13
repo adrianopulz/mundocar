@@ -3,26 +3,24 @@
 // components only see CatalogProduct.
 import { cacheLife, cacheTag } from 'next/cache';
 import { catalogMock, type CatalogProduct } from '@/data/catalog-mock';
-import { fetchTuPanelProducts } from '@/lib/products-api';
-import type { Currency } from '@/lib/format';
+import { fetchTuPanelProduct, fetchTuPanelProducts } from '@/lib/products-api';
 
 export type { CatalogProduct };
 
 /** What a product card shows; full products and TuPanel home cards both fit. */
-export type ProductCardData = Pick<CatalogProduct, 'slug' | 'name' | 'brand' | 'price' | 'images' | 'outOfStock'> & {
-  /** Falls back to the product name. */
-  imageAlt?: string;
-  /** Default 'PYG'. TuPanel products can be priced in dollars (`is_dolar`). */
-  currency?: Currency;
-};
+export type ProductCardData = Pick<
+  CatalogProduct,
+  'slug' | 'name' | 'brand' | 'price' | 'currency' | 'images' | 'imageAlt' | 'outOfStock'
+>;
 
 /** Tag TuPanel sends to /api/invalidate-cache when a product changes. */
 export const PRODUCTS_TAG = 'products';
 
 /**
- * All products, cached under the `products` tag. If TuPanel fails, this
- * throws: a build then fails instead of shipping an empty catalog, and a live
- * site keeps serving the last good copy.
+ * All products as list entries (no long description, features or specs: those
+ * come from getProduct). Cached under the `products` tag. If TuPanel fails,
+ * this throws: a build then fails instead of shipping an empty catalog, and a
+ * live site keeps serving the last good copy.
  */
 export async function getProducts(): Promise<CatalogProduct[]> {
   'use cache';
@@ -32,9 +30,13 @@ export async function getProducts(): Promise<CatalogProduct[]> {
   return fetchTuPanelProducts();
 }
 
+/** One full product (detail endpoint), cached under the same `products` tag. */
 export async function getProduct(slug: string): Promise<CatalogProduct | undefined> {
-  const products = await getProducts();
-  return products.find((p) => p.slug === slug);
+  'use cache';
+  cacheTag(PRODUCTS_TAG);
+  cacheLife('hours');
+  if (!process.env.API_SITE_ENDPOINT) return catalogMock.find((p) => p.slug === slug);
+  return fetchTuPanelProduct(slug);
 }
 
 /** Fallback for the home section: flagged products (mock) or the first ones (TuPanel has no flag). */

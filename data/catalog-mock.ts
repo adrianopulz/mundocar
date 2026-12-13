@@ -16,11 +16,15 @@ export type CatalogProduct = {
   /** TuPanel `out_of_stock`: shown, but not addable to the cart. */
   outOfStock?: boolean;
   summary: string;
-  /** Long description, one string per paragraph. */
+  /** Long description, one string per paragraph. Empty in list results (only the detail has it). */
   description: string[];
   features?: string[];
   specs?: { label: string; value: string }[];
   images: string[];
+  /** Alt of the main image; falls back to the product name. */
+  imageAlt?: string;
+  /** ISO date of the last change (TuPanel `changed`), for the sitemap. */
+  updatedAt?: string;
   featured?: boolean;
 };
 

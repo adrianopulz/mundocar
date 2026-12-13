@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: PageProps<'/productos/[slug]'
     title: productTitle(product.name, product.brand),
     description: metaDescription([product.summary, ...product.description]),
     image: product.images[0],
-    imageAlt: product.name,
+    imageAlt: product.imageAlt || product.name,
   });
 }
 
