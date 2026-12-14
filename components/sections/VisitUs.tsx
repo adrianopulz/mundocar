@@ -2,7 +2,8 @@ import { Button } from '@/components/ui/Button';
 import { Container } from '@/components/ui/Container';
 import { PhoneIcon, PinIcon, WhatsappIcon } from '@/components/ui/icons';
 import { Reveal } from '@/components/ui/Reveal';
-import { addressLine, directionsUrl, site, whatsappLink, type SiteContact } from '@/data/site';
+import { addressLine, directionsUrl, whatsappLink, type SiteContact } from '@/data/site';
+import { OpeningHoursItem } from './OpeningHoursItem';
 import type { VisitSection } from '@/data/content';
 
 export function VisitUs({ title, text, contact }: VisitSection & { contact: SiteContact }) {
@@ -36,12 +37,7 @@ export function VisitUs({ title, text, contact }: VisitSection & { contact: Site
                     {contact.phoneDisplay}
                   </a>
                 </li>
-                {site.hours && (
-                  <li className="flex gap-4">
-                    <span className="mt-0.5 size-6 shrink-0 text-center text-brand">◷</span>
-                    <span>{site.hours}</span>
-                  </li>
-                )}
+                <OpeningHoursItem hours={contact.hours} />
               </ul>
             </div>
           </div>

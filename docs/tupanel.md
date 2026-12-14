@@ -4,7 +4,7 @@
 
 | No TuPanel | No site |
 |---|---|
-| **Site / cliente** (dados globais) | `client` → `getSiteContact()` (telefone, WhatsApp, redes, e-mail, endereço), com fallback em `contact` de `data/site.ts`. Nome, horário e menu continuam em `data/site.ts` |
+| **Site / cliente** (dados globais) | `client` → `getSiteContact()` (telefone, WhatsApp, redes, e-mail, endereço), com fallback em `contact` de `data/site.ts`. Nome e menu continuam em `data/site.ts`. Horário: `client.business_hours` → `contact.hours` |
 | **Node de página** (um por rota) | `data/pages.ts`: título, descrição, imagem e campos de SEO + a lista de seções da rota |
 | **Paragraph** (um por seção do node) | um componente em `components/sections/` (Hero, ServicesGrid, PromoBanner…) |
 | **Endpoints de produtos** (lista + detalhe) | `lib/products-api.ts` → `lib/catalog.ts`: `getProducts`, `getProduct(slug)` |
@@ -103,8 +103,9 @@ O layout chama `getSiteContact()` e passa o `contact` (tipo `SiteContact`) por p
 | `address`, `city`, `region` | `Cerro Corá c/ Honorio González.`, `Encarnación`, `Itapúa` | `contact.address` (ponto final removido). Na tela: `addressLine()` → "Cerro Corá c/ Honorio González, Encarnación – Itapúa" (Contacto, Visítanos, rodapé). Mapa: `mapsQuery()` ("c/" vira "y"). JSON-LD `PostalAddress` e `areaServed` |
 | `country` (ainda não vem) | ISO, `PY` | `address.country`; fallback `PY` / Paraguay |
 | `latitude`, `longitude` | `-27.3337687`, `-55.8604458` (número ou texto) | `contact.geo`; inválido, fora da faixa ou 0,0 = fallback. Mapa com pino exato (`mapsQuery()` usa as coordenadas, `z=16`) e JSON-LD `geo` (`GeoCoordinates`). Sem coordenadas, o mapa busca o endereço em texto |
+| `business_hours` | Texto livre, uma linha por grupo de dias: `Lunes a viernes: 08:00 a 12:00 y 14:00 a 18:00\r\nSábados: 08:00 a 16:00` | `contact.hours` via `parseBusinessHours()` (`lib/hours.ts`). Na página aparece como digitado (rótulo antes do primeiro `:` + texto), em Visítanos e Contacto. Para o JSON-LD `openingHoursSpecification`, lê os dias (`Lunes a viernes`, `Lun - Vie`, `Lunes, miércoles y viernes`, `Sab`…) e as faixas (`08:00 a 12:00`, `8 a 16hs`, `08:00–18:00`); linha ilegível (`Domingos: Cerrado`, `Feriados: consultar`) aparece na página e fica fora do JSON-LD. Vazio = sem horário (não cai para o estático) |
 
-Cada campo vazio ou inválido cai para o valor estático em `contact` (`data/site.ts`).
+Cada campo vazio ou inválido cai para o valor estático em `contact` (`data/site.ts`), exceto o horário.
 
 ### Páginas → `getPage(key)`
 
@@ -228,9 +229,10 @@ Mapeamento para `CatalogProduct`:
 - [ ] Dados: categoria "Iluminacion" sem acento; alt "R4 Kokima"; alt do Blend diz "500ml" (o produto é 240ml); `subwoofer-kojima-sb3` com marca Sparco; `mtx-tx265s…` (alto-falantes) em Interior; `kit-regimiento-8` sem categoria; `barra-spot-cuadrado` e `sparco-cubre-auto-tri-capa-xl` sem marca; "TECHNOGOLY" no título/slug do foco MH. 29 de 33 produtos sem imagem.
 
 - [x] Páginas `servicios`, `productos` e `contacto` com slug e `short_description`.
-- [ ] `client.city` = "Encaranción" (deveria ser "Encarnación"); `client.email` = "…@gamil.com" (provável "gmail.com"). Aparecem assim no site e no JSON-LD até corrigir.
+- [x] `client.city` ("Encaranción") e `client.email` ("gamil.com") corrigidos.
 - [x] `latitude`/`longitude` em `client`.
-- [ ] Faltam em `client`: `country` (fallback PY) e `hours`.
+- [x] `client.business_hours` (horário em texto livre).
+- [ ] Falta em `client`: `country` (fallback PY).
 - [x] Lista de serviços virou o paragraph próprio `services_list` (antes eram `banner`/service).
 - [ ] `services_list`: falta `subtitle` nos itens. Sem ele, as âncoras viram `#instalacion-de-multimedia` e os cards da Home (`/servicios#multimedia`, `#faros-led`, `#barra-led`) não encontram a linha. Preencher "Multimedia", "Faros LED", "Barra LED"… (ou trocar os links dos cards).
 - [x] As imagens vêm como `{ "url", "alt" }`. Preencha o alt como uma frase descritiva em espanhol (o que aparece + onde), não só o nome do produto ou do carro.

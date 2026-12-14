@@ -1,13 +1,11 @@
 // Static site data. Contact data (phone, WhatsApp, social, e-mail, address)
 // comes from TuPanel (`client`) via getSiteContact() in lib/cms.ts; `contact`
-// below is its fallback, field by field. Hours are not in TuPanel yet.
+// below is its fallback, field by field. Opening hours come from `client.business_hours` (lib/hours.ts).
 
 export const site = {
   name: 'Mundo Car',
   tagline: 'Equipamientos',
   url: 'https://mundocar.com.py',
-  // TODO: real opening hours (section is hidden while null)
-  hours: null as string | null,
 };
 
 export const menuItems = [
@@ -16,6 +14,22 @@ export const menuItems = [
   { label: 'Productos', href: '/productos' },
   { label: 'Contacto', href: '/contacto' },
 ] as const;
+
+export type Weekday = 'Mo' | 'Tu' | 'We' | 'Th' | 'Fr' | 'Sa' | 'Su';
+
+/**
+ * One line of the opening hours. `label` and `text` are shown as typed in
+ * TuPanel; `days` and `ranges` are parsed for Schema.org (empty = the line is
+ * shown but left out of the JSON-LD).
+ */
+export type OpeningHours = {
+  /** "Lunes a viernes"; empty when the line has no label. */
+  label: string;
+  /** "08:00 a 12:00 y 14:00 a 18:00", "Cerrado"… */
+  text: string;
+  days: Weekday[];
+  ranges: { opens: string; closes: string }[];
+};
 
 /** Contact channels: from TuPanel `client`, with `contact` as fallback. */
 export type SiteContact = {
@@ -35,6 +49,8 @@ export type SiteContact = {
   };
   /** Exact pin for the map and Schema.org `geo`; null = the map searches the address text. */
   geo: { lat: number; lng: number } | null;
+  /** Empty = hours are not shown. */
+  hours: OpeningHours[];
 };
 
 export const contact: SiteContact = {
@@ -54,6 +70,18 @@ export const contact: SiteContact = {
     countryName: 'Paraguay',
   },
   geo: { lat: -27.3337687, lng: -55.8604458 },
+  hours: [
+    {
+      label: 'Lunes a viernes',
+      text: '08:00 a 12:00 y 14:00 a 18:00',
+      days: ['Mo', 'Tu', 'We', 'Th', 'Fr'],
+      ranges: [
+        { opens: '08:00', closes: '12:00' },
+        { opens: '14:00', closes: '18:00' },
+      ],
+    },
+    { label: 'Sábados', text: '08:00 a 16:00', days: ['Sa'], ranges: [{ opens: '08:00', closes: '16:00' }] },
+  ],
 };
 
 /** "Cerro Corá c/ Honorio González, Encarnación – Itapúa" */

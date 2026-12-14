@@ -35,7 +35,7 @@ Este é o padrão consolidado nos sites pulzlab e sifenfacil e aplicado aqui. To
   - o `WebSite` (`publisher` → negócio, `creator` → `https://pulzlab.com.py/#organization`).
 - Em toda página com breadcrumb visível, o `BreadcrumbList` sai automaticamente do componente `Breadcrumbs`.
 - Em cada produto, um `Product` com `brand`, `image` e `category`. Só inclua `offers` (PYG) se o preço estiver **visível** na página.
-- Use `openingHoursSpecification` quando o horário for confirmado.
+- `openingHoursSpecification` sai de `contact.hours` (do `client.business_hours`, `lib/hours.ts`): uma entrada por faixa de horário, com os dias. Linhas sem dias ou faixas legíveis só aparecem na página. Sem horário = nada no site nem no JSON-LD.
 - Para FAQ, use `FAQPage`, com as respostas no HTML inicial.
 - Sempre renderize com `<JsonLd data={...} />`, que escapa `<`.
 
@@ -70,7 +70,7 @@ O `seo:check` percorre o sitemap e valida (contra um domínio real, também conf
 
 ## Pendências do Mundo Car
 
-- [ ] Horário de funcionamento → `site.hours` + `openingHoursSpecification`.
+- [x] Horário de funcionamento → `client.business_hours` → `contact.hours` + `openingHoursSpecification`.
 - [ ] URL do Instagram → `site.social.instagram` (entra no `sameAs` automaticamente).
 - [ ] Coordenadas (`geo`) do local, se o cliente confirmar o ponto no mapa.
 - [ ] Preços reais (hoje simulados).

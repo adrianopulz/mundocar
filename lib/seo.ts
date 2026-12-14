@@ -9,7 +9,17 @@
 // - JSON-LD only states what is visible on the page (e.g. no price in `offers`
 //   if the page shows "Consultar precio").
 import type { Metadata } from 'next';
-import { site, type SiteContact } from '@/data/site';
+import { site, type SiteContact, type Weekday } from '@/data/site';
+
+const DAY_NAMES: Record<Weekday, string> = {
+  Mo: 'Monday',
+  Tu: 'Tuesday',
+  We: 'Wednesday',
+  Th: 'Thursday',
+  Fr: 'Friday',
+  Sa: 'Saturday',
+  Su: 'Sunday',
+};
 import type { CatalogProduct } from '@/lib/catalog';
 
 export const SITE_URL = site.url;
@@ -138,7 +148,19 @@ export function siteJsonLd(contact: SiteContact) {
           { '@type': 'City', name: contact.address.city },
           { '@type': 'AdministrativeArea', name: contact.address.region },
         ],
-        // TODO: openingHoursSpecification once the client confirms hours (site.hours)
+        ...(contact.hours.some((h) => h.days.length && h.ranges.length)
+          ? {
+              // Only lines whose days and times could be read.
+              openingHoursSpecification: contact.hours.flatMap((h) =>
+                (h.days.length ? h.ranges : []).map((r) => ({
+                  '@type': 'OpeningHoursSpecification',
+                  dayOfWeek: h.days.map((d) => `https://schema.org/${DAY_NAMES[d]}`),
+                  opens: r.opens,
+                  closes: r.closes,
+                })),
+              ),
+            }
+          : {}),
         ...(sameAs.length ? { sameAs } : {}),
       },
       {

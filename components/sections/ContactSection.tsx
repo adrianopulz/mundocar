@@ -3,6 +3,7 @@ import { Container } from '@/components/ui/Container';
 import { MailIcon, PhoneIcon, PinIcon, WhatsappIcon } from '@/components/ui/icons';
 import { Reveal } from '@/components/ui/Reveal';
 import { SocialLinks } from '@/components/layout/TopBar';
+import { OpeningHoursItem } from './OpeningHoursItem';
 import { addressLine, mapsQuery, site, whatsappLink, type SiteContact } from '@/data/site';
 
 export function ContactSection({ contact }: { contact: SiteContact }) {
@@ -30,6 +31,7 @@ export function ContactSection({ contact }: { contact: SiteContact }) {
                 </a>
               </li>
             )}
+            <OpeningHoursItem hours={contact.hours} />
           </ul>
           <Button href={whatsappLink(contact, '¡Hola Mundo Car! Quiero hacer una consulta.')} variant="cta" external className="self-start">
             <WhatsappIcon className="size-5" /> Escribinos por WhatsApp

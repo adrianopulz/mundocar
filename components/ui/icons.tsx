@@ -55,6 +55,15 @@ export function MailIcon({ className = 'size-5' }: IconProps) {
   );
 }
 
+export function ClockIcon({ className = 'size-5' }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className={className} aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
+  );
+}
+
 /** Gear outline used as a brand motif (echoes the logo). */
 export function GearRing({ className = '' }: IconProps) {
   const teeth = Array.from({ length: 24 }, (_, i) => i * 15);

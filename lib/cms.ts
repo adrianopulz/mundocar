@@ -30,6 +30,7 @@ import { getFeaturedProducts, type ProductCardData } from '@/lib/catalog';
 import { htmlToText, slugify } from '@/lib/format';
 import { contact as staticContact, site, type SiteContact } from '@/data/site';
 import { pages as staticPages, type PageKey, type PageMeta } from '@/data/pages';
+import { parseBusinessHours } from '@/lib/hours';
 import { hasTupanel, tupanelApi } from '@/lib/tupanel';
 
 // ---------------------------------------------------------------------------
@@ -137,6 +138,8 @@ export type CmsSite = {
     region?: string;
     /** ISO code ("PY"); not sent yet. */
     country?: string;
+    /** "Lunes a viernes: 08:00 a 12:00 y 14:00 a 18:00\r\nSábados: 08:00 a 16:00" */
+    business_hours?: string | null;
     latitude?: number | string | null;
     longitude?: number | string | null;
   };
@@ -516,6 +519,8 @@ export async function getSiteContact(): Promise<SiteContact> {
     phoneDisplay: phone && client.phone ? phoneDisplay(client.phone) : staticContact.phoneDisplay,
     phoneE164: phone ? `+${phone}` : staticContact.phoneE164,
     whatsapp: whatsapp ? `https://wa.me/${whatsapp}` : staticContact.whatsapp,
+    // Free text, one line per day group; empty = no hours shown.
+    hours: parseBusinessHours(client.business_hours),
     social: {
       facebook: cleanProfileUrl(client.facebook) ?? staticContact.social.facebook,
       instagram: cleanProfileUrl(client.instagram) ?? staticContact.social.instagram,

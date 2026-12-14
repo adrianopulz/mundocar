@@ -29,10 +29,11 @@ Site institucional e catálogo da **Mundo Car Equipamientos** (accesorios, multi
 - Etapa 2 (em andamento, meta: produção 100% via TuPanel): integração seção a seção via `lib/cms.ts`.
   - Já dinâmico: contatos globais e endereço (`client` → `getSiteContact`); título e descrição do cabeçalho de Servicios/Productos/Contacto (`getPage`); na Home: Hero, Trabajamos con (`cards`/work_with), Servicios más buscados, Trabajos recientes (bento), Productos destacados (`featured_products`); banner de oferta na Home e em Servicios (`product_banner`); lista de Servicios (`services_list`); catálogo paginado no servidor (20 por página, busca/categoria/ordem pela API) e páginas de produto (`lib/products-api.ts`, tag `products`).
   - Regra: com TuPanel configurado, ele é a fonte da verdade das seções integradas (paragraph ausente = seção some; TuPanel fora = build falha). Ver [docs/tupanel.md](docs/tupanel.md#fonte-da-verdade-seções-já-integradas).
-  - Falta: Visítanos (horário), campos de SEO e imagem nos nodes de página, deploy de produção.
+  - Horário: `client.business_hours` (texto livre) → `contact.hours` (`lib/hours.ts`), também no JSON-LD.
+  - Falta: campos de SEO e imagem nos nodes de página, deploy de produção.
   - Deploy: `coming-soon` (página de espera, descartável) no domínio; `dev` no netlify.app com `noindex` automático; `main` recebe a `dev` no lançamento ([docs/setup.md](docs/setup.md#6-deploy-netlify-e-página-de-espera)).
   - Webhook em `app/api/invalidate-cache`. A cada padrão novo, atualizar `docs/` e o skill `pulzlab-new-site` (modo "atualizar").
-- Pendências do cliente: horário, preços reais, textos dos serviços, fotos originais (arquivos `audi-q5-*`/`g700-*` são recortes de baixa resolução), logo vetorial.
+- Pendências do cliente: preços reais, textos dos serviços, fotos originais (arquivos `audi-q5-*`/`g700-*` são recortes de baixa resolução), logo vetorial.
 
 <!-- Os blocos abaixo são mantidos pelo `next dev`: não editar à mão. -->
 
