@@ -23,7 +23,18 @@ const halo = (px: number) => {
   };
 };
 const HALO = halo(2);
-const HALO_GLOW = halo(16);
+// Soft glow around the ring, drawn with gradients only. A CSS `filter: blur()`
+// on a continuously rotating, masked layer is very slow in iOS Safari (the
+// page could stay black for seconds), so the softness lives in the mask.
+const HALO_GLOW = (() => {
+  const mask = 'radial-gradient(farthest-side, transparent calc(100% - 26px), #000 calc(100% - 12px), transparent 100%)';
+  return {
+    background:
+      'conic-gradient(from 0turn, transparent 0turn 0.5turn, rgb(0 138 206 / 0.12) 0.65turn, #008ace 0.86turn, #dff3ff 0.9turn, transparent 0.95turn)',
+    mask,
+    WebkitMask: mask,
+  };
+})();
 
 async function CurrentYear() {
   'use cache';
@@ -39,24 +50,30 @@ export default function ComingSoon() {
 
   return (
     <main className="relative flex min-h-svh flex-col items-center overflow-hidden px-6">
-      {/* Ambient light */}
-      <div className="pointer-events-none absolute left-1/2 top-[18%] size-[520px] -translate-x-1/2 rounded-full bg-brand/15 blur-[120px]" />
+      {/* Ambient light: a radial gradient, not a 120px blur (expensive on iOS Safari) */}
+      <div
+        className="pointer-events-none absolute left-1/2 top-[18%] size-[760px] -translate-x-1/2 -translate-y-[120px] rounded-full"
+        style={{ background: 'radial-gradient(closest-side, rgb(0 138 206 / 0.15), transparent)' }}
+      />
 
       <div className="relative flex w-full max-w-3xl flex-1 flex-col items-center justify-center py-8 text-center">
         {/* Logo inside the LED ring */}
         <div className="relative aspect-square w-[220px] animate-fade-up sm:w-[240px]" style={delay(0)}>
-          <svg aria-hidden="true" viewBox="0 0 100 100" className="absolute inset-0 size-full animate-spin-slow text-white/15">
+          <svg aria-hidden="true" viewBox="0 0 100 100" className="absolute inset-0 size-full animate-spin-slow text-white/15 will-change-transform">
             <circle cx="50" cy="50" r="49" fill="none" stroke="currentColor" strokeWidth="0.6" strokeDasharray="0.4 2.2" />
           </svg>
           <div className="absolute inset-[6%] rounded-full border border-white/10" />
-          <div className="absolute inset-[calc(6%-7px)] animate-orbit rounded-full opacity-70 blur-[8px]" style={HALO_GLOW} />
-          <div className="absolute inset-[6%] animate-orbit rounded-full" style={HALO} />
+          <div className="absolute inset-[calc(6%-12px)] animate-orbit rounded-full opacity-70 will-change-transform" style={HALO_GLOW} />
+          <div className="absolute inset-[6%] animate-orbit rounded-full will-change-transform" style={HALO} />
           <div className="absolute inset-[10%] flex items-center justify-center rounded-full bg-surface/60 shadow-[inset_0_0_60px_10px_rgba(0,0,0,0.8)]">
+            {/* Pre-optimized WebP (22 KB) served as a static file: no round trip to
+                the image optimizer, which revalidates on every request here. */}
             <Image
-              src="/logo.png"
+              src="/logo.webp"
               alt={`${site.name} ${site.tagline}`}
               width={362}
               height={284}
+              unoptimized
               preload
               fetchPriority="high"
               className="w-[68%] h-auto"
