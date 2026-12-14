@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { buildMetadata, productDescription, productJsonLd, productTitle } from '@/lib/seo';
 import { AddToCart } from '@/components/cart/AddToCart';
@@ -41,8 +42,40 @@ export async function generateMetadata({ params }: PageProps<'/productos/[slug]'
   });
 }
 
-export default async function ProductPage({ params }: PageProps<'/productos/[slug]'>) {
-  const { slug } = await params;
+/**
+ * The slug is read inside <Suspense>. Products returned by generateStaticParams
+ * are prerendered whole at build time; a product created later is generated on
+ * its first request, and with `params` awaited outside Suspense that render had
+ * no static shell: an empty body locally and a 500 on Netlify for unknown
+ * slugs. Now the layout (header, footer) is the shell and the product streams in.
+ */
+export default function ProductPage({ params }: PageProps<'/productos/[slug]'>) {
+  return (
+    <Suspense fallback={<ProductSkeleton />}>
+      {params.then(({ slug }) => (
+        <ProductDetail slug={slug} />
+      ))}
+    </Suspense>
+  );
+}
+
+function ProductSkeleton() {
+  return (
+    <Container className="pt-2">
+      <div className="mb-8 h-5 w-48 animate-pulse rounded bg-surface-2" />
+      <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+        <div className="aspect-square animate-pulse rounded-xl bg-surface-2" />
+        <div className="space-y-4">
+          <div className="h-4 w-24 animate-pulse rounded bg-surface-2" />
+          <div className="h-10 w-3/4 animate-pulse rounded bg-surface-2" />
+          <div className="h-8 w-40 animate-pulse rounded bg-surface-2" />
+        </div>
+      </div>
+    </Container>
+  );
+}
+
+async function ProductDetail({ slug }: { slug: string }) {
   if (slug === PLACEHOLDER_SLUG) notFound();
   const product = await getProduct(slug);
   if (!product) notFound();
