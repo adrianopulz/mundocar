@@ -164,12 +164,15 @@ export async function fetchTuPanelProduct(slug: string): Promise<CatalogProduct 
   const product = base(p, p.images ?? []);
   if (!product) return undefined;
   const description = paragraphs(p.description);
+  const features = (p.key_features ?? []).map((f) => f?.trim()).filter(Boolean) as string[];
+  // TuPanel may send empty rows; with none left, no specs block at all.
+  const specs = (p.specifications ?? [])
+    .map((s) => ({ label: s.title?.trim() ?? '', value: htmlToText(s.text) ?? '' }))
+    .filter((s) => s.label && s.value);
   return {
     ...product,
     description,
-    features: p.key_features?.length ? p.key_features : undefined,
-    specs: p.specifications
-      ?.map((s) => ({ label: s.title?.trim() ?? '', value: htmlToText(s.text) ?? '' }))
-      .filter((s) => s.label && s.value),
+    features: features.length ? features : undefined,
+    specs: specs.length ? specs : undefined,
   };
 }

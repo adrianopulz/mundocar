@@ -47,6 +47,8 @@ export default async function ProductPage({ params }: PageProps<'/productos/[slu
   const product = await getProduct(slug);
   if (!product) notFound();
   const [related, contact] = await Promise.all([getRelatedProducts(product), getSiteContact()]);
+  const hasDescription = product.description.length > 0;
+  const hasSpecs = !!product.specs?.length;
 
   return (
     <>
@@ -111,7 +113,7 @@ export default async function ProductPage({ params }: PageProps<'/productos/[slu
               </a>
             </div>
 
-            {product.features && (
+            {!!product.features?.length && (
               <ul className="mt-10 space-y-3 border-t border-line pt-8">
                 {product.features.map((f) => (
                   <li key={f} className="flex gap-3 font-normal text-white/85">
@@ -124,29 +126,36 @@ export default async function ProductPage({ params }: PageProps<'/productos/[slu
           </div>
         </div>
 
-        <section className="mt-16 grid gap-10 border-t border-line pt-12 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-          <div>
-            <h2 className="text-2xl font-medium">Descripción</h2>
-            <div className="mt-5 space-y-4 text-[17px] leading-relaxed text-white/80">
-              {product.description.map((p) => (
-                <p key={p}>{p}</p>
-              ))}
-            </div>
-          </div>
-          {product.specs && (
-            <div>
-              <h2 className="text-2xl font-medium">Especificaciones</h2>
-              <dl className="mt-5 divide-y divide-line rounded-xl border border-line">
-                {product.specs.map((s) => (
-                  <div key={s.label} className="flex justify-between gap-4 px-5 py-3.5 font-normal">
-                    <dt className="text-muted">{s.label}</dt>
-                    <dd className="text-right">{s.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-          )}
-        </section>
+        {/* Without specs the description takes the full row; without either, no block. */}
+        {(hasDescription || hasSpecs) && (
+          <section
+            className={`mt-16 grid gap-10 border-t border-line pt-12 lg:gap-16 ${hasDescription && hasSpecs ? 'lg:grid-cols-[1.4fr_1fr]' : ''}`}
+          >
+            {hasDescription && (
+              <div>
+                <h2 className="text-2xl font-medium">Descripción</h2>
+                <div className="mt-5 space-y-4 text-[17px] leading-relaxed text-white/80">
+                  {product.description.map((p) => (
+                    <p key={p}>{p}</p>
+                  ))}
+                </div>
+              </div>
+            )}
+            {hasSpecs && (
+              <div>
+                <h2 className="text-2xl font-medium">Especificaciones</h2>
+                <dl className="mt-5 divide-y divide-line rounded-xl border border-line">
+                  {product.specs!.map((s) => (
+                    <div key={s.label} className="flex justify-between gap-4 px-5 py-3.5 font-normal">
+                      <dt className="text-muted">{s.label}</dt>
+                      <dd className="text-right">{s.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            )}
+          </section>
+        )}
       </Container>
 
       {related.length > 0 && (
