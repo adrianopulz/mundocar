@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState, type ReactNode } from 'react';
 import { menuItems, type SiteContact } from '@/data/site';
 import { PhoneIcon } from '@/components/ui/icons';
 import { SocialLinks } from './TopBar';
@@ -11,8 +11,26 @@ function isActive(pathname: string, href: string) {
   return href === '/' ? pathname === '/' : pathname.startsWith(href);
 }
 
+function ActiveState({ href, render }: { href: string; render: (active: boolean) => ReactNode }) {
+  return render(isActive(usePathname(), href));
+}
+
+/**
+ * Renders a menu link with its active state. usePathname() must sit inside
+ * <Suspense> with cacheComponents: on routes generated on demand (a product
+ * slug not built yet) a bare hook in the layout fails the render (500 on
+ * Netlify). The fallback is the same link, inactive, so links stay in the
+ * static shell.
+ */
+function WithActive({ href, render }: { href: string; render: (active: boolean) => ReactNode }) {
+  return (
+    <Suspense fallback={render(false)}>
+      <ActiveState href={href} render={render} />
+    </Suspense>
+  );
+}
+
 export function NavLinks({ contact }: { contact: SiteContact }) {
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -27,27 +45,29 @@ export function NavLinks({ contact }: { contact: SiteContact }) {
       {/* Desktop */}
       <nav aria-label="Principal" className="hidden md:block">
         <ul className="flex items-center gap-9">
-          {menuItems.map((item) => {
-            const active = isActive(pathname, item.href);
-            return (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  aria-current={active ? 'page' : undefined}
-                  className={`group relative py-2 text-[19px] font-light transition-colors ${
-                    active ? 'text-brand' : 'text-white hover:text-brand'
-                  }`}
-                >
-                  {item.label}
-                  <span
-                    className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-brand transition-transform duration-300 ${
-                      active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+          {menuItems.map((item) => (
+            <li key={item.href}>
+              <WithActive
+                href={item.href}
+                render={(active) => (
+                  <Link
+                    href={item.href}
+                    aria-current={active ? 'page' : undefined}
+                    className={`group relative py-2 text-[19px] font-light transition-colors ${
+                      active ? 'text-brand' : 'text-white hover:text-brand'
                     }`}
-                  />
-                </Link>
-              </li>
-            );
-          })}
+                  >
+                    {item.label}
+                    <span
+                      className={`absolute inset-x-0 -bottom-0.5 h-px origin-left bg-brand transition-transform duration-300 ${
+                        active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
+                      }`}
+                    />
+                  </Link>
+                )}
+              />
+            </li>
+          ))}
         </ul>
       </nav>
 
@@ -83,26 +103,28 @@ export function NavLinks({ contact }: { contact: SiteContact }) {
         <div className="flex h-full flex-col items-center justify-center gap-12 px-6 pb-[env(safe-area-inset-bottom)]">
           <nav aria-label="Principal móvil">
             <ul className="flex flex-col items-center gap-7">
-              {menuItems.map((item, i) => {
-                const active = isActive(pathname, item.href);
-                return (
-                  <li
-                    key={item.href}
-                    className={`transition duration-500 ${open ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
-                    style={{ transitionDelay: open ? `${80 + i * 60}ms` : '0ms' }}
-                  >
-                    <Link
-                      href={item.href}
-                      aria-current={active ? 'page' : undefined}
-                      tabIndex={open ? 0 : -1}
-                      onClick={() => setOpen(false)}
-                      className={`font-display text-3xl ${active ? 'text-brand' : 'text-white'}`}
-                    >
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
+              {menuItems.map((item, i) => (
+                <li
+                  key={item.href}
+                  className={`transition duration-500 ${open ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
+                  style={{ transitionDelay: open ? `${80 + i * 60}ms` : '0ms' }}
+                >
+                  <WithActive
+                    href={item.href}
+                    render={(active) => (
+                      <Link
+                        href={item.href}
+                        aria-current={active ? 'page' : undefined}
+                        tabIndex={open ? 0 : -1}
+                        onClick={() => setOpen(false)}
+                        className={`font-display text-3xl ${active ? 'text-brand' : 'text-white'}`}
+                      >
+                        {item.label}
+                      </Link>
+                    )}
+                  />
+                </li>
+              ))}
             </ul>
           </nav>
 
