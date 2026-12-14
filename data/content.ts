@@ -14,9 +14,15 @@ export type Service = {
   /** Without image the row is text only. */
   image?: string;
   imageAlt?: string;
+  /** Starting price ("Desde …"); none = no price line. */
+  price?: number;
+  currency?: Currency;
   /** Optional extra button (TuPanel `link`). */
   link?: { url: string; text: string };
 };
+
+/** One list of service rows (TuPanel `services_list`), with optional heading. */
+export type ServiceList = { title?: string; text?: string; services: Service[] };
 
 /** Promo / product banner (TuPanel `product_banner`). */
 export type Promo = {

@@ -4,20 +4,22 @@ import { PromoBanner } from '@/components/sections/PromoBanner';
 import { ServiceRows } from '@/components/sections/ServiceRows';
 import { VisitUs } from '@/components/sections/VisitUs';
 import { pageMetadata } from '@/data/pages';
-import { getPage, getProductBanners, getServices, getSiteContact, getVisitUs } from '@/lib/cms';
+import { getPage, getProductBanners, getServiceLists, getSiteContact, getVisitUs } from '@/lib/cms';
 
 export async function generateMetadata(): Promise<Metadata> {
   return pageMetadata(await getPage('servicios'));
 }
 
 export default async function ServiciosPage() {
-  const [page, contact, visit, services, banners] = await Promise.all([
+  const [page, contact, visit, lists, banners] = await Promise.all([
     getPage('servicios'),
     getSiteContact(),
     getVisitUs('servicios'),
-    getServices(),
+    getServiceLists(),
     getProductBanners('servicios'),
   ]);
+  // Chips jump to every service of every list.
+  const services = lists.flatMap((l) => l.services);
   return (
     <>
       <PageHeader title={page.title} description={page.description} image={page.image} breadcrumb={[{ label: page.label }]}>
@@ -38,7 +40,9 @@ export default async function ServiciosPage() {
           </nav>
         )}
       </PageHeader>
-      <ServiceRows services={services} contact={contact} />
+      {lists.map((list, i) => (
+        <ServiceRows key={i} {...list} contact={contact} />
+      ))}
       {banners.map((b, i) => (
         <PromoBanner key={i} {...b} contact={contact} />
       ))}

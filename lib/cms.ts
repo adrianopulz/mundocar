@@ -24,7 +24,7 @@ import {
   services as staticServices,
   visitUs as staticVisitUs,
 } from '@/data/content';
-import type { Promo, Service, ServiceCard, ServicesSection, VisitSection, Work, WorksSection } from '@/data/content';
+import type { Promo, Service, ServiceCard, ServiceList, ServicesSection, VisitSection, Work, WorksSection } from '@/data/content';
 import { getFeaturedProducts, type ProductCardData } from '@/lib/catalog';
 import { htmlToText, slugify } from '@/lib/format';
 import { contact as staticContact, site, type SiteContact } from '@/data/site';
@@ -63,15 +63,22 @@ export type CmsComponent =
   | { type: 'featured_products'; data: { title?: string | null; products?: CmsProductSummary[] } }
   | { type: 'text'; data: { title?: string | null; text?: string | null; variation?: string } }
   | {
-      type: 'banner';
+      type: 'services_list';
       data: {
+        /** Optional section heading and intro above the rows. */
         title?: string | null;
-        subtitle?: string | null;
         text?: string | null;
-        link?: CmsLink | null;
-        image?: CmsImage | null;
-        /** 'service' = one row of /servicios. */
-        variation?: string;
+        services?: {
+          title?: string | null;
+          /** Short chip label and anchor; empty = the title. */
+          subtitle?: string | null;
+          text?: string | null;
+          /** Starting price (number or decimal string). */
+          price?: number | string | null;
+          is_dolar?: boolean;
+          image?: CmsImage | null;
+          link?: CmsLink | null;
+        }[];
       };
     }
   | {
@@ -292,36 +299,42 @@ export async function getVisitUs(key: PageKey): Promise<VisitSection | null> {
 }
 
 /**
- * /servicios rows: one `banner` paragraph with variation `service` per
- * service, in page order. `subtitle` is the short chip label and the anchor
- * (`/servicios#<slug>`, Home cards link there); without it, the title.
- * Without any valid banner, an empty list (no chips, no rows).
+ * /servicios lists: `services_list` paragraphs, in page order (usually one).
+ * Each item is a row; `subtitle` is the short chip label and the anchor
+ * (`/servicios#<slug>`, Home cards link there), without it the title. Anchors
+ * are unique across every list. Items without title are skipped; a list with
+ * no valid item is dropped. None = no chips, no rows.
  */
-export async function getServices(): Promise<Service[]> {
+export async function getServiceLists(): Promise<ServiceList[]> {
   const cms = await getCmsSite();
-  if (!cms) return staticServices;
+  if (!cms) return [{ services: staticServices }];
   const used = new Map<string, number>();
-  return findComponents(cms.pages[staticPages.servicios.slug], 'banner', 'service')
-    .map(({ data }): Service | null => {
-      const title = data.title?.trim();
-      if (!title) return null;
-      const shortTitle = data.subtitle?.trim() || title;
-      // Unique anchors even if two banners share a label.
+  return findComponents(cms.pages[staticPages.servicios.slug], 'services_list').flatMap(({ data }): ServiceList[] => {
+    const services = (data.services ?? []).flatMap((item): Service[] => {
+      const title = item.title?.trim();
+      if (!title) return [];
+      const shortTitle = item.subtitle?.trim() || title;
       const base = slugify(shortTitle) || 'servicio';
       const n = (used.get(base) ?? 0) + 1;
       used.set(base, n);
-      const image = data.image ? (typeof data.image === 'string' ? { url: data.image, alt: undefined } : data.image) : undefined;
-      return {
-        slug: n > 1 ? `${base}-${n}` : base,
-        title,
-        shortTitle,
-        description: htmlToText(data.text) ?? '',
-        image: image?.url || undefined,
-        imageAlt: image?.alt || undefined,
-        link: data.link?.url ? { url: data.link.url, text: data.link.text || 'Ver más' } : undefined,
-      };
-    })
-    .filter((s): s is Service => s !== null);
+      const image = item.image ? (typeof item.image === 'string' ? { url: item.image, alt: undefined } : item.image) : undefined;
+      return [
+        {
+          slug: n > 1 ? `${base}-${n}` : base,
+          title,
+          shortTitle,
+          description: htmlToText(item.text) ?? '',
+          price: amount(item.price),
+          currency: item.is_dolar ? 'USD' : 'PYG',
+          image: image?.url || undefined,
+          imageAlt: image?.alt || undefined,
+          link: item.link?.url ? { url: item.link.url, text: item.link.text?.trim() || 'Ver más' } : undefined,
+        },
+      ];
+    });
+    if (!services.length) return [];
+    return [{ title: data.title?.trim() || undefined, text: htmlToText(data.text) || undefined, services }];
+  });
 }
 
 /** Positive amount from a number or decimal string ("750000.00"), else undefined. */
