@@ -16,6 +16,7 @@ import { getSiteData } from '@adrianopulz/next-cms-core/server';
 import type { HeroProps } from '@/components/sections/Hero';
 import {
   BENTO_SHAPES,
+  brandsSection as staticBrands,
   featuredServices as staticFeaturedServices,
   hero as staticHero,
   promo as staticPromo,
@@ -24,7 +25,7 @@ import {
   services as staticServices,
   visitUs as staticVisitUs,
 } from '@/data/content';
-import type { Promo, Service, ServiceCard, ServiceList, ServicesSection, VisitSection, Work, WorksSection } from '@/data/content';
+import type { Brand, BrandsSection, Promo, Service, ServiceCard, ServiceList, ServicesSection, VisitSection, Work, WorksSection } from '@/data/content';
 import { getFeaturedProducts, type ProductCardData } from '@/lib/catalog';
 import { htmlToText, slugify } from '@/lib/format';
 import { contact as staticContact, site, type SiteContact } from '@/data/site';
@@ -228,6 +229,27 @@ export async function getHomeHero(): Promise<HeroProps | null> {
     cta: data.link?.url ? { href: data.link.url, label: data.link.text || staticHero.cta.label } : null,
     images: (data.images ?? []).map(toImage),
   };
+}
+
+/**
+ * Home "Trabajamos con": `cards` paragraph, variation `work_with`. Card
+ * `title` is the brand name (required), `image {url, alt}` an optional logo,
+ * `link` an optional destination. No valid card: null (section hidden).
+ */
+export async function getHomeBrands(): Promise<BrandsSection | null> {
+  const cms = await getCmsSite();
+  if (!cms) return staticBrands;
+  const data = findComponent(cms.pages.home, 'cards', 'work_with')?.data;
+  const seen = new Set<string>();
+  const brands = (data?.cards ?? []).flatMap((card): Brand[] => {
+    const name = card.title?.trim();
+    if (!name || seen.has(name.toLowerCase())) return [];
+    seen.add(name.toLowerCase());
+    const logo = card.image ? (typeof card.image === 'string' ? { url: card.image, alt: undefined } : card.image) : undefined;
+    return [{ name, logo: logo?.url || undefined, logoAlt: logo?.alt || undefined, href: card.link?.url || undefined }];
+  });
+  if (!brands.length) return null;
+  return { title: data?.title?.trim() || staticBrands.title, brands };
 }
 
 /**

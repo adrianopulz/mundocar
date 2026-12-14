@@ -28,7 +28,7 @@ A migração vai **seção a seção**, sem big bang. O site continua no ar dura
 | TuPanel configurado e respondendo | **Só o TuPanel.** Paragraph ausente ou sem item válido = a seção some (getter devolve `null` ou `[]`). Nunca mistura com o estático |
 | TuPanel configurado e falhando | `getCmsSite()` lança erro: o build falha em vez de publicar conteúdo de demo, e o site no ar segue com a última cópia boa do cache |
 
-- Seções ainda **não integradas** (no Mundo Car: faixa de marcas) continuam estáticas até serem integradas ou removidas antes do go-live.
+- Seções ainda **não integradas** continuam estáticas até serem integradas ou removidas antes do go-live. No Mundo Car, todas as seções já estão integradas.
 - Rótulos de design (eyebrow e destaques do Hero, botões "Consultar"/"Ver todos", título padrão quando o paragraph vem sem `title`) continuam no código: não são conteúdo.
 - `client` e páginas são exceção: cada campo vazio cai para o valor de `data/site.ts`/`data/pages.ts`, porque são dados globais e estruturais, não seções.
 - **Um `<h1>` por página mesmo sem seções:** sem o `hero`, a Home renderiza um `<h1 class="sr-only">` com o título de SEO.
@@ -146,6 +146,7 @@ No site, isso vira `lib/cms.ts`:
 | Seção | Paragraph | Campos usados | Continua estático |
 |---|---|---|---|
 | Hero da Home | `hero` | `title` (obrigatório; se terminar com o nome do site, o nome ganha destaque), `subtitle`, `link` (vazio = só o botão do WhatsApp), `images` (várias imagens se alternam com fade a cada 5,5s). Sem paragraph ou título = sem Hero e `<h1>` oculto | eyebrow, mensagem do WhatsApp, destaques |
+| Trabajamos con (Home) | `cards`, `variation: work_with` | `title` (vazio = "Trabajamos con"), `cards[].title` (nome da marca, obrigatório; repetidos são ignorados), `cards[].image {url, alt}` (logo opcional: PNG transparente ou SVG, cinza até o hover; sem logo = nome em texto), `cards[].link` (opcional: site da marca ou `/productos?q=<marca>`). `getHomeBrands()`; nenhum card válido = faixa some | – |
 | Servicios más buscados (Home) | `cards`, `variation: featured_services` | `title`, `text` (opcional, abaixo do título), `cards[].title`, `cards[].link.url`, `cards[].image`. Card sem título, link ou imagem é ignorado; nenhum válido = seção some | botão "Más servicios" |
 | Trabajos recientes (Home) | `cards`, `variation: bento` | `title`, `text` (HTML vira texto puro), `cards[].title` (nome grande), `cards[].subtitle` (etiqueta verde acima), `cards[].image` (`url` + `alt`). O formato vem da **posição**: 1º alto, 2º largo, 3º alto, 4º e 5º normais (ordem do grid 4×2). Para mudar o formato, reordene no TuPanel. Nenhum card válido = seção some | botão "Ver más trabajos" (Facebook) |
 | Productos destacados (Home) | `featured_products` (referências a produtos do TuPanel, escolhidos à mão) | `title` (vazio = "Productos destacados"), `products[]`: `title`, `slug` (→ `/productos/<slug>`), `image {url, alt}`, `brand.name`, `price` (string decimal, `"1750000.00"`), `is_dolar` (preço em US$). Produto sem título, slug ou imagem é ignorado (aviso `[cms]`). Nenhum válido = seção some (sem TuPanel: os mais novos do catálogo simulado). A página de detalhe depende do endpoint de produtos | botões "Ver todos" |

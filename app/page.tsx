@@ -6,9 +6,9 @@ import { PromoBanner } from '@/components/sections/PromoBanner';
 import { ServicesGrid } from '@/components/sections/ServicesGrid';
 import { VisitUs } from '@/components/sections/VisitUs';
 import { WorksGallery } from '@/components/sections/WorksGallery';
-import { site } from '@/data/site';
 import { pageMetadata } from '@/data/pages';
 import {
+  getHomeBrands,
   getHomeFeaturedProducts,
   getHomeFeaturedServices,
   getHomeHero,
@@ -24,10 +24,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [page, contact, hero, featuredServices, recentWorks, featured, banners, visit] = await Promise.all([
+  const [page, contact, hero, brands, featuredServices, recentWorks, featured, banners, visit] = await Promise.all([
     getPage('home'),
     getSiteContact(),
     getHomeHero(),
+    getHomeBrands(),
     getHomeFeaturedServices(),
     getHomeRecentWorks(),
     getHomeFeaturedProducts(),
@@ -40,7 +41,7 @@ export default async function Home() {
           the hero, the page still needs its single H1 (the node title is just
           "Home", so the SEO title is used). */}
       {hero ? <Hero {...hero} contact={contact} /> : <h1 className="sr-only">{page.seoTitle}</h1>}
-      <BrandsStrip brands={site.brands} />
+      {brands && <BrandsStrip {...brands} />}
       {featuredServices && <ServicesGrid {...featuredServices} />}
       {recentWorks && <WorksGallery {...recentWorks} facebook={contact.social.facebook} />}
       {featured && <FeaturedProducts {...featured} />}

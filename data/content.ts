@@ -21,6 +21,22 @@ export type Service = {
   link?: { url: string; text: string };
 };
 
+/** "Trabajamos con" strip (TuPanel `cards`, variation `work_with`). */
+export type Brand = {
+  name: string;
+  /** Logo (transparent PNG or SVG). Without it, the name as a text wordmark. */
+  logo?: string;
+  logoAlt?: string;
+  /** Optional: brand site or a catalog filter (/productos?q=kojima). */
+  href?: string;
+};
+export type BrandsSection = { title: string; brands: Brand[] };
+
+export const brandsSection: BrandsSection = {
+  title: 'Trabajamos con',
+  brands: ['Vonixx', 'Vintex', 'Voxer', 'Kojima'].map((name) => ({ name })),
+};
+
 /** One list of service rows (TuPanel `services_list`), with optional heading. */
 export type ServiceList = { title?: string; text?: string; services: Service[] };
 

@@ -1,6 +1,6 @@
 // Static site data. Contact data (phone, WhatsApp, social, e-mail, address)
 // comes from TuPanel (`client`) via getSiteContact() in lib/cms.ts; `contact`
-// below is its fallback, field by field. Hours and brands are not in TuPanel yet.
+// below is its fallback, field by field. Hours are not in TuPanel yet.
 
 export const site = {
   name: 'Mundo Car',
@@ -8,7 +8,6 @@ export const site = {
   url: 'https://mundocar.com.py',
   // TODO: real opening hours (section is hidden while null)
   hours: null as string | null,
-  brands: ['Vonixx', 'Vintex', 'Voxer', 'Kojima'],
 };
 
 export const menuItems = [
