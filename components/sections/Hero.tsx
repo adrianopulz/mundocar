@@ -29,8 +29,18 @@ const halo = (px: number) => {
   };
 };
 const HALO = halo(2);
-// filter runs before mask, so the glow needs its own, wider ring
-const HALO_GLOW = halo(16);
+// Soft glow around the ring, drawn with gradients only. A CSS `filter: blur()`
+// on a continuously rotating, masked layer is very slow in iOS Safari (the
+// page could stay blank for seconds), so the softness lives in the mask.
+const HALO_GLOW = (() => {
+  const mask = 'radial-gradient(farthest-side, transparent calc(100% - 26px), #000 calc(100% - 12px), transparent 100%)';
+  return {
+    background:
+      'conic-gradient(from 0turn, transparent 0turn 0.5turn, rgb(0 138 206 / 0.12) 0.65turn, #008ace 0.86turn, #dff3ff 0.9turn, transparent 0.95turn)',
+    mask,
+    WebkitMask: mask,
+  };
+})();
 
 export function Hero({
   eyebrow,
@@ -87,17 +97,21 @@ export function Hero({
 
         {/* Visual: photo in a crisp circle + LED halo orbiting the ring */}
         <div className="relative order-1 mx-auto aspect-square w-full max-w-[420px] md:order-2 md:max-w-[560px]">
-          <div className="absolute inset-[12%] rounded-full bg-brand/30 blur-[80px]" />
+          {/* Backlight: radial gradient, not filter blur (slow on iOS Safari) */}
+          <div
+            className="absolute -inset-[4%] rounded-full"
+            style={{ background: 'radial-gradient(closest-side, rgb(0 138 206 / 0.3), transparent)' }}
+          />
 
           {/* Speedometer-style tick ring, slow */}
-          <svg aria-hidden="true" viewBox="0 0 100 100" className="absolute inset-0 size-full animate-spin-slow text-white/15">
+          <svg aria-hidden="true" viewBox="0 0 100 100" className="absolute inset-0 size-full animate-spin-slow text-white/15 will-change-transform">
             <circle cx="50" cy="50" r="49" fill="none" stroke="currentColor" strokeWidth="0.6" strokeDasharray="0.4 2.2" />
           </svg>
 
-          {/* Static ring + orbiting light (blurred copy = glow) */}
+          {/* Static ring + orbiting light (soft wide copy = glow) */}
           <div className="absolute inset-[4%] rounded-full border border-white/10" />
-          <div className="absolute inset-[calc(4%-7px)] animate-orbit rounded-full opacity-70 blur-[8px]" style={HALO_GLOW} />
-          <div className="absolute inset-[4%] animate-orbit rounded-full" style={HALO} />
+          <div className="absolute inset-[calc(4%-12px)] animate-orbit rounded-full opacity-70 will-change-transform" style={HALO_GLOW} />
+          <div className="absolute inset-[4%] animate-orbit rounded-full will-change-transform" style={HALO} />
 
           {/* Photo */}
           <div className="absolute inset-[8%] animate-fade-up overflow-hidden rounded-full bg-surface ring-1 ring-white/10">

@@ -12,8 +12,10 @@ export function Header({ contact }: { contact: SiteContact }) {
       <TopBar contact={contact} />
       <Container className="flex h-[76px] items-center justify-between md:h-[150px]">
         <Link href="/" aria-label="Mundo Car — inicio" className="shrink-0">
+          {/* Pre-optimized WebP served as a static file (no image optimizer round trip). */}
           <Image
-            src="/logo.png"
+            src="/logo.webp"
+            unoptimized
             alt="Mundo Car Equipamientos"
             width={362}
             height={284}

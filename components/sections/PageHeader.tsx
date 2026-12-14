@@ -34,12 +34,13 @@ export function PageHeader({
           className="animate-ken-burns object-cover opacity-50"
         />
       ) : (
-        <GearRing className="absolute -right-24 top-1/2 size-[520px] -translate-y-1/2 animate-spin-slow text-brand/15" />
+        <GearRing className="absolute -right-24 top-1/2 size-[520px] -translate-y-1/2 animate-spin-slow text-brand/15 will-change-transform" />
       )}
       {/* Legibility: dark from the text side and from the bottom */}
       <div className="absolute inset-0 bg-linear-to-r from-black via-black/75 to-black/20" />
       <div className="absolute inset-0 bg-linear-to-t from-black via-black/20 to-black/40" />
-      <div className="pointer-events-none absolute -left-24 top-0 size-96 rounded-full bg-brand/15 blur-3xl" />
+      {/* Radial gradient instead of filter blur (slow on iOS Safari) */}
+      <div className="pointer-events-none absolute -left-40 -top-16 size-[32rem] rounded-full" style={{ background: 'radial-gradient(closest-side, rgb(0 138 206 / 0.15), transparent)' }} />
 
       <Container className="relative py-12 md:py-20">
         <Breadcrumbs items={breadcrumb} className="animate-fade-up" />

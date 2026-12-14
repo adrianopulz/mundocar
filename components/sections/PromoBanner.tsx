@@ -29,7 +29,8 @@ export function PromoBanner({
           <div
             className={`relative grid items-center gap-8 overflow-hidden rounded-2xl border border-line bg-surface-2 p-7 sm:p-12 md:px-16 ${image ? 'md:grid-cols-[1.3fr_1fr]' : ''}`}
           >
-            <div className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-brand/15 blur-3xl" />
+            {/* Radial gradient instead of filter blur (slow on iOS Safari) */}
+            <div className="pointer-events-none absolute -right-40 -top-40 size-[28rem] rounded-full" style={{ background: 'radial-gradient(closest-side, rgb(0 138 206 / 0.15), transparent)' }} />
             <div className="relative">
               {(discount || eyebrow) && (
                 <div className="flex items-center gap-3">
